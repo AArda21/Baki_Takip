@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BAKİ önizleme</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BAKİ">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../simge-180.png">
+<link rel="icon" href="../simge-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--neon:#D7F542;--ink:#283035;--bordo:#7A1730;--gece:#14213D;--kagit:#FBF7EB;
+--hz:var(--neon);--hy:var(--ink);--bz:var(--ink);--by:var(--neon);--uc:var(--bordo);--sl:.16;--hale:none;--z2:var(--bordo);--y2:var(--kagit);--z3:var(--gece);--y3:var(--kagit);--z4:var(--neon)}
+[data-kisi=akif]{--hz:var(--bordo);--hy:var(--kagit);--bz:var(--gece);--by:var(--kagit);--uc:var(--kagit);--sl:.34;--hale:var(--kagit);--z4:var(--kagit)}
+[data-kisi=batu]{--uc:var(--ink);--z2:var(--ink);--z3:var(--neon);--y3:var(--ink);--z4:var(--kagit)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bz);color:var(--ink);font:17px/1.4 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:auto;padding-inline:20px}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--hz);color:var(--hy);padding-block:22px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:32px;line-height:1.05;font-weight:700}
+#logo{display:block;width:min(100%,400px);height:auto;margin:14px auto 0}
+#logo .kat{transition:opacity .35s,transform .35s}
+.say{display:flex;align-items:end;gap:16px;padding-block:14px 20px}
+#n{font-size:76px;line-height:.85;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.say p{font-size:17px;line-height:1.3}
+#bar{position:sticky;top:0;z-index:5;background:var(--bz);color:var(--kagit);padding-block:12px}
+#bar .w{display:flex;justify-content:space-between;gap:14px;align-items:center}
+#sira{font-weight:500}
+#mini{flex:none;font-weight:700;color:var(--by)}
+#ben{flex:none;min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:22px;background:none;font-weight:500;cursor:pointer}
+</style>
+<a id="onz" href="../"><b>Önizleme</b><span>Ana sürüme dön</span></a>
+<div id="v-is">
+<header>
+  <div class="w">
+    <div class="top"><h1>BAKİ yol haritası</h1><button type="button" id="ben">Ayarlar</button></div>
+    <svg id="logo" viewBox="0 0 1230 1130" role="img" aria-label="Sırt sırta iki adam. Biten her iş bir katman ekler.">
+      <defs><clipPath id="kes"></clipPath>
+        <g id="adam"><path d="M298 75L294 78L290 86L287 96L286 109L288 120L292 129L305 143L306 153L299 163L293 176L282 213L281 229L284 239L284 253L278 267L253 310L253 314L255 317L261 320L273 323L279 329L281 335L283 362L287 380L288 401L291 411L296 416L301 418L323 418L348 413L358 413L366 420L367 432L377 468L379 494L372 503L365 505L358 504L321 524L296 540L271 563L260 577L204 676L178 711L128 773L101 812L92 832L87 851L85 879L88 896L93 908L105 922L116 928L128 931L155 931L178 926L201 916L214 903L226 904L251 928L251 940L244 948L244 1086L246 1088L554 1088L556 1086L556 1077L551 1036L551 982L555 944L571 862L593 771L595 757L603 747L609 746L611 744L611 573L609 571L603 570L596 563L587 540L568 509L526 455L520 453L514 447L514 435L511 428L506 403L503 367L504 364L514 354L557 268L563 247L567 220L566 191L563 177L554 157L543 145L535 140L527 132L526 127L518 114L501 99L483 90L470 86L449 83L348 85L309 78L303 75Z" style="fill:var(--hale);stroke:var(--hale)" stroke-width="16" stroke-linejoin="round"/><path d="M928 59L898 68L870 72L838 72L805 69L765 69L746 72L728 78L712 86L696 99L687 111L680 127L672 133L656 151L645 176L642 192L642 229L650 266L660 291L686 339L703 375L703 397L695 434L688 445L655 486L633 519L620 545L612 568L612 752L646 905L657 974L659 999L659 1034L655 1080L652 1083L653 1089L988 1088L991 1082L990 949L992 943L1011 924L1023 908L1027 905L1032 906L1055 921L1073 927L1102 928L1114 925L1126 918L1138 906L1146 891L1149 881L1149 837L1145 818L1134 792L1109 756L1058 695L1033 662L1016 636L991 590L974 563L961 547L935 524L898 502L867 487L864 483L866 461L872 436L875 431L881 430L908 434L924 433L936 428L944 420L949 408L950 386L957 339L960 335L976 329L983 322L985 316L982 302L953 251L953 243L956 233L955 212L947 182L942 169L934 155L934 149L942 139L949 123L950 95L947 84L940 70L932 61Z" fill="#fff"/><path d="M370 700L366 697L344 699L329 703L316 710L304 722L295 735L282 768L283 773L296 774L315 769L334 760L353 746L362 737L369 726L372 714ZM302 160L299 163L293 176L282 213L281 229L285 245L284 254L253 310L255 317L274 323L280 330L283 362L288 388L288 401L291 411L296 416L301 418L323 418L371 408L383 404L400 395L407 389L417 372L422 367L426 366L430 368L433 372L432 381L426 392L415 404L403 413L388 420L370 425L367 429L375 458L378 475L379 495L381 497L400 492L427 481L511 440L514 435L508 415L504 376L494 369L484 359L467 332L448 332L441 325L442 319L444 317L458 316L463 314L476 300L481 290L484 276L483 265L479 257L470 251L460 251L454 254L449 259L443 272L438 276L413 277L409 275L405 270L405 249L403 240L399 233L384 218L381 212L382 185L379 178L373 174L338 169L320 165L307 160ZM296 76L290 86L286 104L287 116L292 129L300 138L315 146L351 154L371 156L379 158L388 163L396 172L399 180L398 207L413 224L420 237L423 259L427 260L445 239L461 233L470 233L477 235L486 240L493 247L501 265L501 282L497 297L492 307L483 319L483 326L495 346L506 357L510 358L514 354L526 328L554 276L563 247L567 220L566 191L560 168L551 153L528 134L524 123L512 108L496 96L474 87L449 83L348 85L321 81L303 75ZM932 61L925 59L898 68L870 72L838 72L805 69L765 69L742 73L717 83L700 95L687 111L680 127L672 133L656 151L648 167L642 192L642 229L644 243L650 266L660 291L701 369L703 375L703 397L698 424L693 438L655 486L633 519L618 550L606 588L602 585L595 558L581 529L559 497L530 459L524 454L512 458L430 499L392 513L371 517L366 515L361 505L358 504L321 524L296 540L271 563L254 586L204 676L112 795L96 822L89 842L86 858L85 879L87 892L91 904L97 914L108 924L116 928L128 931L155 931L178 926L204 914L206 911L205 907L196 896L164 847L141 824L139 816L140 804L149 783L157 772L170 760L180 754L192 750L207 750L221 754L235 761L238 760L240 755L244 718L251 678L260 643L266 627L271 623L276 624L281 630L281 635L270 673L261 720L256 763L257 768L260 770L265 767L268 754L280 728L297 704L310 693L323 686L345 682L352 678L374 642L387 607L397 587L417 560L438 541L451 533L469 525L490 520L499 520L505 525L505 532L502 535L469 544L448 555L427 574L417 588L402 617L390 649L371 681L372 685L382 693L386 701L387 723L384 733L371 752L355 766L325 784L297 792L274 792L239 782L211 769L198 767L187 770L176 777L168 786L160 800L157 809L158 816L180 839L215 892L241 919L258 931L279 940L287 942L311 941L329 935L348 925L376 903L449 825L486 781L532 721L539 715L543 715L549 720L548 729L483 812L438 863L398 905L370 931L359 939L335 952L308 960L281 959L262 953L248 945L245 946L244 1086L246 1088L554 1088L556 1086L551 1036L551 982L555 944L571 862L593 771L602 719L605 716L608 721L612 752L646 905L655 958L659 999L659 1034L655 1085L658 1088L671 1087L673 1083L677 1033L675 972L670 935L661 888L635 776L625 724L620 679L620 626L626 585L636 553L648 530L667 501L691 469L704 456L712 458L794 498L839 515L858 517L866 508L872 509L903 525L931 544L948 560L963 579L993 633L1016 670L1100 774L1113 793L1123 812L1132 844L1132 872L1129 884L1124 894L1114 904L1103 909L1091 911L1071 908L1051 898L1032 881L991 831L991 827L1000 812L1003 801L1003 785L997 764L1000 762L1071 783L1075 783L1079 780L1081 771L1075 765L1011 746L984 741L978 737L974 703L968 672L954 625L949 621L941 622L938 626L938 634L945 654L954 692L959 733L956 736L932 736L903 742L896 735L862 680L849 653L840 625L830 601L816 577L806 564L782 543L758 530L733 523L721 523L717 526L716 534L720 539L745 545L762 552L776 561L796 581L813 608L832 659L845 686L925 817L930 821L951 828L973 841L991 859L1012 885L1013 892L1002 906L979 930L964 942L944 954L926 960L908 960L887 954L860 938L832 912L763 829L729 784L689 726L684 721L676 721L671 727L672 734L703 779L744 834L814 919L846 950L878 970L906 978L921 979L933 977L946 973L967 961L970 961L972 963L973 1084L976 1088L987 1088L989 1087L991 1082L991 945L1011 924L1023 908L1027 905L1030 905L1049 918L1069 926L1079 928L1102 928L1120 922L1138 906L1146 891L1149 881L1150 844L1142 809L1129 784L1095 738L1058 695L1033 662L1016 636L984 578L961 547L943 530L923 516L898 502L867 487L864 483L866 461L872 436L875 431L881 430L908 434L924 433L936 428L944 420L949 408L950 386L957 339L960 335L976 329L983 322L985 316L982 302L953 251L953 243L956 233L955 212L947 182L942 169L934 155L934 149L942 139L949 123L950 95L943 75ZM914 759L924 755L941 753L954 753L969 757L977 765L982 775L985 789L984 802L978 814L974 817L969 817L954 809L941 805L936 800L913 764ZM915 161L920 165L931 192L937 215L938 229L934 244L934 252L941 268L963 305L965 312L959 317L944 321L940 327L933 376L931 405L929 409L921 415L907 416L888 414L849 406L827 396L814 384L804 367L796 366L791 370L790 378L795 389L810 406L830 418L850 424L855 428L846 469L845 494L840 497L774 469L717 441L714 437L719 414L721 398L721 378L723 374L741 357L756 334L774 334L779 332L783 327L783 321L781 318L777 316L763 316L749 304L743 294L740 285L739 268L742 260L749 253L753 251L763 251L774 259L781 274L785 277L811 278L816 276L819 273L821 267L821 249L824 239L828 232L839 221L843 213L843 183L845 179L850 175L889 169ZM924 81L929 87L933 102L932 117L925 132L917 140L908 145L891 150L848 157L836 162L830 168L825 179L826 207L810 226L804 240L802 256L799 259L793 256L788 247L779 238L765 232L747 233L736 239L729 246L724 255L721 265L721 284L726 301L732 312L738 319L738 327L726 347L719 354L714 354L674 279L663 245L659 213L660 196L666 171L673 158L682 148L695 138L701 123L717 105L736 94L748 90L779 86L858 90L894 87L910 84L920 80Z" fill="#111517" fill-rule="evenodd"/></g>
+      </defs>
+      <use href="#adam" style="opacity:var(--sl)"/>
+      <use href="#adam" clip-path="url(#kes)"/>
+      <rect x="40" y="1096" width="1150" height="14" style="fill:var(--hy)"/>
+      <g id="uc" style="fill:var(--uc)"><rect x="30" width="1170" height="6"/><path d="M585 -46h60v26l-20 24h-20l-20-24z"/></g>
+    </svg>
+    <div class="say"><div id="n">0/20</div><p>Biten her iş logoya<br>bir katman basar.</p></div>
+  </div>
+</header>
+<p id="yok" role="status" hidden></p>
+<div id="bar"><div class="w"><span id="sira">Yükleniyor</span><span id="mini"></span></div></div>
+
+<style>
+section{padding-block:34px 30px}
+.a1{background:var(--kagit)}.a2{background:var(--z2);color:var(--y2)}
+.a3{background:var(--z3);color:var(--y3)}.a4{background:var(--z4)}
+.bas{display:grid;grid-template-columns:1fr 92px;gap:14px;align-items:center;margin-bottom:14px}
+h2{font-size:34px;line-height:1.05;font-weight:700}
+.bas p{margin-top:6px}
+.bas svg{width:92px;height:92px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.is{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);padding-block:12px}
+.is label{display:grid;grid-template-columns:32px 1fr;gap:14px;cursor:pointer;align-items:start}
+.is input{appearance:none;width:32px;height:32px;margin:0;border:2.5px solid currentColor;border-radius:7px;cursor:pointer;background:linear-gradient(currentColor,currentColor) bottom/100% 0 no-repeat;transition:background-size .2s}
+.is input:checked{background-size:100% 100%}
+.is b{display:block;font-size:19px;line-height:1.2;font-weight:700}
+.is small{display:block;font-size:15px;line-height:1.35;margin-top:3px}
+.is.ok b,.is.ok small{opacity:.72}
+.sag{display:grid;justify-items:end;gap:4px;font-size:15px;text-align:right}
+.sag button{min-height:44px;min-width:76px;padding:0 12px;border:1.5px solid currentColor;border-radius:22px;background:none;font-weight:500;cursor:pointer}
+.gec{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.not{border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:14px;font-size:16px}
+footer{color:var(--kagit);padding-block:24px 40px;font-size:15px}
+</style>
+<div id="gor"><div class="w"><div class="iki"><button type="button" id="gr-b">Bugün</button><button type="button" id="gr-y">Yol</button></div></div></div>
+<div id="ust"></div>
+<main id="liste"></main>
+<div id="yol"></div>
+<div id="alt"><div class="w"><button type="button" class="ekle" id="yeni">+ İş başlığı ekle</button></div></div>
+<div id="menu" class="w"><button type="button" class="kal" id="m-kop">Listeyi kopyala</button><button type="button" class="kal" id="m-yap">Değişiklik yapıştır</button><button type="button" class="kal" id="m-pro">Projeleri aç</button><button type="button" class="kal" id="m-cik">Çıkış yap</button></div>
+<footer><p class="w" id="kayit">Dokun, işaretle. Yanlış olduysa bir daha dokun. Tarihler öneridir.</p></footer>
+</div>
+<style>
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+#sekme{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:var(--bz);color:var(--kagit);border-top:1.5px solid #fbf7eb44;padding-bottom:env(safe-area-inset-bottom)}
+#sekme button{min-height:64px;border:0;background:none;font-weight:500;cursor:pointer;opacity:.75}
+#sekme [aria-current]{opacity:1;font-weight:700;box-shadow:inset 0 4px var(--by)}
+#rozet{display:inline-block;min-width:24px;margin-left:6px;padding:0 7px;border-radius:12px;background:var(--by);color:var(--bz);font-size:15px;font-weight:700}
+#rozet[hidden],[data-sekme=kon] #v-is,#v-kon{display:none}[data-sekme=kon] #v-kon{display:block}
+#geri{bottom:calc(80px + env(safe-area-inset-bottom))}
+#yok{background:var(--kagit);color:#283035;padding:14px max(20px,50% - 360px);font-weight:500}
+#v-kon{background:var(--kagit);min-height:100vh}
+#yazan{background:var(--hz);color:var(--hy);padding-block:22px 24px}
+#yazan form{padding:16px 0 0}
+#yazan textarea{min-height:96px}
+.tur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0}
+.tur label{position:relative;display:block}
+.tur input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;cursor:pointer}
+.tur span{display:grid;place-items:center;min-height:46px;border:1.5px solid currentColor;border-radius:23px;font-size:16px}
+.tur input:checked+span{background:var(--hy);color:var(--hz);font-weight:700}
+.tur input:focus-visible+span{outline:3px solid currentColor;outline-offset:3px}
+#k-gon{min-height:50px;border:0;border-radius:25px;background:var(--hy);color:var(--hz);font-weight:700;cursor:pointer}
+#konular{padding-block:10px 30px}
+#konular h3,#konular summary{font-size:24px;font-weight:700;margin:26px 0 4px;line-height:1.15}
+#konular summary{cursor:pointer}
+.ko{border-top:1.5px solid #28303547;padding-block:14px}
+.ko .k1{display:flex;align-items:center;gap:8px;font-size:15px}
+.ko i{width:14px;height:14px;border-radius:50%;background:#7A1730}.ko i.c{background:#14213D}.ko i.b{background:#D7F542;border:1.5px solid #283035}
+.ko .k2{font-size:19px;font-weight:500;line-height:1.3;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}
+.ko .k3{margin-top:6px;font-size:16px;overflow-wrap:anywhere}
+.ko input{width:100%;min-height:46px;margin-top:10px;padding:0 12px;border:1.5px solid #283035;border-radius:10px;background:#fff;color:#14181b}
+.cev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cev button,.cev a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;padding:0 14px;border:1.5px solid #283035;border-radius:23px;background:none;color:#283035;font-weight:500;text-decoration:none;cursor:pointer}
+.cev .ana{background:#283035;color:#FBF7EB;font-weight:700}
+.sus{color:#4b555b;margin-top:22px}
+</style>
+<main id="v-pro"><div id="proje"></div></main>
+<div id="v-kon">
+<div id="yazan"><div class="w"><h2>Konuşalım</h2><div class="iki"><button type="button" id="a-kar">Kararlar<span class="rz" id="r-kar" hidden></span></button><button type="button" id="a-soh">Sohbet<span class="rz" id="r-soh" hidden></span></button></div><form id="f-kon">
+<fieldset class="tur"><legend hidden>Türü</legend><label><input type="radio" name="tur" value="fikir" checked><span>Fikir</span></label><label><input type="radio" name="tur" value="soru"><span>Soru</span></label><label><input type="radio" name="tur" value="karar"><span>Karar</span></label></fieldset>
+<textarea id="k-metin" maxlength="500" required aria-label="Yaz" placeholder="Aklındakini yaz"></textarea>
+<button type="submit" id="k-gon">Ekle</button><p id="k-h" role="alert" hidden></p></form></div></div>
+<div class="w" id="konular"></div>
+<div id="v-soh"><div class="w" id="mesajlar"></div><form id="f-soh"><textarea id="s-metin" rows="1" maxlength="1000" required aria-label="Mesaj" placeholder="Mesaj yaz"></textarea><button type="submit">Gönder</button><p class="hata" id="s-h" role="alert" hidden></p></form></div>
+</div>
+<nav id="sekme" aria-label="Bölümler"><button type="button" id="s-is" aria-current="page">İşler</button><button type="button" id="s-pro" hidden>Projeler</button><button type="button" id="s-kon">Konuşalım<span id="rozet" hidden></span></button></nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto;width:min(100% - 32px,460px);max-width:none;border-radius:20px;overflow:hidden;background:var(--kagit);color:#283035}
+dialog::backdrop{background:#0b0f14cc}
+dialog h2{font-size:28px;padding:22px 20px 16px;text-align:center}
+</style>
+<dialog id="ft" aria-labelledby="ft-b"><form id="f-tel"><h2 id="ft-b">WhatsApp numaraları</h2>
+<label>Akif<input id="t-1" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>
+<label>Batu<input id="t-2" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>
+<p class="hata" id="t-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<style>
+form{display:grid;gap:14px;padding:22px 20px 20px}
+form h2{padding:0;text-align:left}
+form label{display:grid;gap:5px;font-size:15px;font-weight:500}
+form :is(input,select){width:100%;min-height:48px;padding:0 12px;border:1.5px solid #283035;border-radius:10px;background:#fff;color:#14181b;font-size:17px}
+.dug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.dug button,#geri button{min-height:48px;border:1.5px solid #283035;border-radius:24px;background:none;font-weight:700;cursor:pointer}
+.dug .ana{background:#283035;color:#FBF7EB}
+.dug .sil{color:#7A1730;border-color:#7A1730}.dug .sil.emin{background:#7A1730;color:#FBF7EB}
+.hata{color:#7A1730;font-weight:700}
+.ekle{width:100%;min-height:52px;margin-top:14px;border:2px dashed currentColor;border-radius:14px;background:none;font-weight:700;cursor:pointer}
+.kal{border:0;background:none;padding:0 8px;margin-left:-8px;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sag .gun{border:0;padding:0 2px;min-width:0;min-height:32px;font-weight:500;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;border-radius:4px}
+.sag .gec{font-weight:700;text-decoration-style:solid}
+#alt{background:var(--bz);color:var(--kagit);padding-block:10px 6px}
+#geri{position:fixed;inset:auto 16px 20px;z-index:9;max-width:460px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:30px;background:#0b0f14;color:#FBF7EB}
+#geri[hidden]{display:none}#geri button{border-color:#FBF7EB;padding:0 18px;min-height:44px;flex:none}
+.bos{background:var(--kagit);padding-block:40px}
+</style>
+<dialog id="fi" aria-labelledby="fi-b"><form id="f-is"><h2 id="fi-b">Yeni iş</h2>
+<label>İşin adı<input id="i-ad" maxlength="80" required autocomplete="off"></label>
+<label>Ne olunca bitti sayılır? (boş kalabilir)<input id="i-olcut" maxlength="120" autocomplete="off"></label>
+<label>Tarih (boş kalabilir)<input id="i-tarih" type="date"></label>
+<label>İş başlığı<select id="i-baslik"></select></label>
+<label>Kim yapacak?<select id="i-kim"><option value="0">Belli değil</option><option value="1">Akif</option><option value="2">Batu</option><option value="3">İkimiz</option></select></label>
+<label>Kim bekleniyor?<select id="i-bekle"><option value="0">Kimse</option><option value="1">Akif</option><option value="2">Batu</option><option value="3">Dükkân</option></select></label>
+<p class="hata" id="i-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+<div class="dug" id="i-s"><button type="button" class="sil" id="i-sil">İşi sil</button></div></form></dialog>
+<dialog id="fb" aria-labelledby="fb-b"><form id="f-bas"><h2 id="fb-b">Yeni iş başlığı</h2>
+<label>Başlık<input id="b-ad" maxlength="40" required autocomplete="off"></label>
+<label>Not (boş kalabilir)<input id="b-not" maxlength="160" autocomplete="off"></label>
+<label>Simge<select id="b-simge"></select></label>
+<p class="hata" id="b-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+<div class="dug" id="b-s"><button type="button" id="b-yukari">Yukarı al</button><button type="button" class="sil" id="b-sil">Başlığı sil</button></div></form></dialog>
+<div id="geri" role="status" hidden><span id="g-y"></span><button type="button" id="g-b">Geri al</button></div>
+<style>
+#menu{color:var(--kagit);display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:18px}
+form textarea{resize:vertical;width:100%;min-height:150px;padding:12px;border:1.5px solid #283035;border-radius:10px;background:#fff;color:#14181b;font:inherit}
+#kapi{position:fixed;inset:0;z-index:8;overflow:auto;background:#14213D;color:#FBF7EB;display:grid;align-content:center;justify-items:center;padding:24px 20px;--hale:#FBF7EB}
+#kapi[hidden]{display:none}
+.kisi{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:0}
+.kisi legend{padding:0 0 10px;width:100%;text-align:center;font-size:17px}
+.kisi label{position:relative;display:block;font-size:24px;font-weight:700}
+.kisi input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.kisi span{display:grid;justify-items:center;gap:8px;padding-top:12px;border-radius:18px;overflow:hidden;opacity:.55;border:4px solid transparent}
+.ka span{background:#7A1730;color:#FBF7EB;--hale:#FBF7EB}.kb span{background:#D7F542;color:#283035;--hale:none}
+.kisi svg{height:clamp(130px,30vh,270px);aspect-ratio:556/1052;display:block}
+.kisi input:checked+span{opacity:1;border-color:#FBF7EB}
+.kisi input:focus-visible+span{outline:3px solid #FBF7EB;outline-offset:3px}
+#g-e{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+#kapi form{width:min(100%,380px);padding:14px 0 0}
+#kapi h2{text-align:center;font-size:32px}
+#kapi button{min-height:50px;border-radius:25px;border:0;background:#D7F542;color:#283035;font-weight:700;cursor:pointer}
+#kapi .kal{background:none;color:inherit;justify-self:center}
+#g-h{font-weight:500;text-align:center}
+</style>
+<div id="kapi"><h2>BAKİ</h2><form id="f-gir" hidden>
+<fieldset class="kisi"><legend>Kim giriyor?</legend>
+<label class="ka"><input type="radio" name="kim" value="akif" required><span>Akif<svg viewBox="60 40 556 1052" aria-hidden="true"><use href="#adam"/></svg></span></label>
+<label class="kb"><input type="radio" name="kim" value="batu"><span>Batu<svg viewBox="614 40 556 1052" aria-hidden="true"><use href="#adam"/></svg></span></label></fieldset>
+<input id="g-e" type="text" name="username" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+<label id="g-l">Parola<input id="g-p" type="password" autocomplete="current-password" required></label>
+<button type="submit">Giriş yap</button></form><p id="g-h" role="status"></p></div>
+<dialog id="fy" aria-labelledby="fy-b"><form id="f-yap"><h2 id="fy-b">Değişiklik yapıştır</h2><label>Claude'un verdiği metin<textarea id="y-m" required spellcheck="false"></textarea></label><p class="hata" id="y-h" role="alert" hidden></p><div class="dug"><button type="submit" class="ana">Uygula</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="fp" aria-labelledby="fp-b"><form id="f-pro"><h2 id="fp-b">Yeni proje</h2>
+<label>Projenin adı<input id="p-ad" maxlength="40" required autocomplete="off" placeholder="Örnek: Optik"></label>
+<label>Teslim günü (boş kalabilir)<input id="p-tes" type="date"></label>
+<label>Simge<select id="p-sim"></select></label>
+<div id="p-ek"><label>Deneme sayfasının bağlantısı<input id="p-link" type="url" autocomplete="off" placeholder="https://"></label><label>Not<input id="p-not" maxlength="300" autocomplete="off"></label><div class="dug"><button type="button" class="sil" id="p-sil">Projeyi sil</button></div></div>
+<p class="hata" id="p-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="fs" aria-labelledby="fs-b"><form id="f-soru"><h2 id="fs-b">Soru ve cevap</h2>
+<label>Soru<input id="q-s" maxlength="120" required autocomplete="off"></label>
+<label>Cevap (boş kalabilir)<textarea id="q-c" maxlength="500"></textarea></label>
+<p class="hata" id="q-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+<div class="dug" id="q-ek"><button type="button" class="sil" id="q-sil">Soruyu sil</button></div></form></dialog>
+<style>
+[hidden]{display:none!important}
+dialog{max-height:calc(100dvh - 24px);overflow:auto}
+#geri{bottom:calc(80px + env(safe-area-inset-bottom))}
+.pro-var #sekme{grid-template-columns:1fr 1fr 1.15fr}.pro-var #sekme button{font-size:16px;padding:0 4px}
+#v-pro,[data-sekme=pro] #v-is{display:none}[data-sekme=pro] #v-pro{display:block;background:var(--kagit);min-height:100vh}
+.yk{padding-block:26px 8px}.yk h2,.bt0 h2,.k{font-size:28px}.yk h2{margin-bottom:12px}.bt0{padding-block:24px 10px}.son{padding:0 0 30px}
+.k{margin:32px 0 10px}.a1 .w>.k:first-child{margin-top:0}
+.is em{display:block;font-style:normal;font-size:15px;font-weight:700;margin-top:3px;text-decoration:underline;text-underline-offset:3px}
+.kap{padding:0}.kap:not(.a1){padding-bottom:18px}
+.kp{width:100%;display:grid;grid-template-columns:1fr auto 20px;align-items:center;gap:12px;min-height:60px;padding:0;border:0;border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);background:none;text-align:left;font-size:20px;font-weight:700;cursor:pointer}
+.kap:not(.a1) .kp{border:0;font-size:28px;min-height:76px;line-height:1.1}
+.kp small{font-size:15px;font-weight:500}.kp svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pk{display:block;width:100%;border:0;padding:18px 0;text-align:left;cursor:pointer;background:var(--gece);color:var(--kagit)}.pk.p1{background:var(--bordo)}
+[data-kisi=batu] .pk.p0{background:var(--ink)}[data-kisi=batu] .pk.p1{background:var(--neon);color:var(--ink)}
+#v-is .pk{border-top:1.5px solid #fbf7eb44}
+.pk .w{display:grid;grid-template-columns:1fr 72px;gap:12px;align-items:center}.pk b{display:block;font-size:23px;line-height:1.2;margin-bottom:3px}
+.pk svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pbas{padding-block:24px 18px}
+.ph{background:var(--hz);color:var(--hy);padding-block:12px 22px}.pu{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:4px}.pu p{margin-top:8px}
+.kg{font-size:62px;line-height:.85;font-weight:700;text-align:right}.kg small{display:block;font-size:15px;font-weight:500;line-height:1.3;margin-top:8px}
+.ad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.ad button{min-height:56px;border:0;border-top:6px solid color-mix(in srgb,currentColor 35%,transparent);background:none;padding:7px 0 0;text-align:left;font-size:13px;line-height:1.2;vertical-align:top;display:block;cursor:pointer}.ad .v{border-top-color:currentColor}.ad [aria-current]{font-weight:700}
+.so{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-top:1.5px solid #28303547;padding-block:11px}.so b{font-size:18px;line-height:1.25;font-weight:500}.so p{margin-top:4px;font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
+.so button,.so a{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1.5px solid #283035;border-radius:22px;background:none;color:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer}
+.so+.not{margin-top:4px}.not+.not{margin-top:14px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border:1.5px solid currentColor;border-radius:27px}
+.iki button{min-height:44px;border:0;border-radius:22px;background:none;font-weight:500;cursor:pointer}.iki [aria-pressed=true]{background:var(--hy);color:var(--hz);font-weight:700}
+.rz{display:inline-block;min-width:22px;margin-left:7px;padding:0 6px;border-radius:11px;border:1.5px solid currentColor;font-size:14px;font-weight:700}
+#v-soh,[data-alt=soh] #f-kon,[data-alt=soh] #konular{display:none}[data-alt=soh] #v-soh{display:block}
+[data-alt=soh] #yazan{position:sticky;top:0;z-index:4;padding-block:16px 14px}
+[data-alt=soh] #v-kon{min-height:0}
+#mesajlar{min-height:calc(100dvh - 272px - env(safe-area-inset-bottom));padding-block:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.tar{text-align:center;font-size:14px;color:#4b555b;margin:8px 0 2px}
+.ms{max-width:84%;align-self:flex-start}.ms.be{align-self:flex-end}
+.ms>button{display:block;width:100%;border:0;border-radius:18px 18px 18px 5px;padding:10px 14px;text-align:left;cursor:pointer}.ms.be>button{border-radius:18px 18px 5px 18px}
+.ms span{white-space:pre-line;overflow-wrap:anywhere;font-size:17px}.ms small{display:block;font-size:13px;margin-top:2px;text-align:right}
+.k1>button{background:#7A1730;color:#FBF7EB}.k2>button{background:#D7F542;color:#283035}.k0>button{background:#14213D;color:#FBF7EB}
+#f-soh{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;max-width:760px;margin:auto;padding:10px 20px;background:var(--kagit);border-top:1.5px solid #28303547}
+#f-soh textarea{min-height:48px;max-height:140px;resize:none;field-sizing:content;border-radius:24px;padding:11px 16px}
+#f-soh button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#283035;color:#FBF7EB;font-weight:700;cursor:pointer}#f-soh .hata{grid-column:1/-1}
+</style>
+<dialog id="fk" aria-labelledby="fk-b"><form id="f-kal"><h2 id="fk-b">Nerede kaldık?</h2>
+<label>Hangi iş?<select id="kd-p"></select></label>
+<label>Ne bitti, sırada ne var?<textarea id="kd-m" maxlength="240" required placeholder="Örnek: Saat seçme bitti, sıradaki iptal düğmesi."></textarea></label>
+<p class="hata" id="kd-h" role="alert" hidden></p><div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="fh" aria-labelledby="fh-b"><form id="f-hed"><h2 id="fh-b">Haftanın hedefi</h2>
+<label>Hedef<input id="hd-m" maxlength="80" required autocomplete="off" placeholder="Örnek: Berber sistemini teslim et"></label>
+<p class="hata" id="hd-h" role="alert" hidden></p><div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+<div class="dug" id="hd-ek"><button type="button" class="sil" id="hd-sil">Hedefi sil</button></div></form></dialog>
+<style>
+#onz{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 max(20px,50% - 360px);background:#0b0f14;color:#FBF7EB;font-size:15px;text-decoration:none}#onz span{text-decoration:underline;text-underline-offset:4px}
+#gor{background:var(--bz);color:var(--kagit);padding-bottom:14px}#gor .iki{margin:0}#gor .iki [aria-pressed=true]{background:var(--kagit);color:#283035}
+[data-gor=yol] :is(#ust,#liste,#alt),[data-gor=bugun] #yol{display:none}
+.us{padding-block:26px 24px}.us h2,.hf h2{font-size:28px}
+.kp0{margin-top:12px;font-size:15px;font-weight:700}.kn{font-size:20px;font-weight:500;line-height:1.3;margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}.kk{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:6px}
+.nk{width:14px;height:14px;border-radius:50%;background:#7A1730}.nk.k2{background:#D7F542;border:1.5px solid #283035}
+.us .cev button,.kd .cev button{flex:0 1 auto;padding:0 22px}.kd{padding-bottom:4px}.kd .k{margin-top:0}
+.hf{background:var(--hz);color:var(--hy);padding-block:24px 20px}.hb p{margin-top:5px;font-size:16px}.hb{margin-bottom:12px}
+.hd{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;border-top:1.5px solid color-mix(in srgb,currentColor 30%,transparent)}
+.hd input{appearance:none;width:34px;height:34px;margin:0;border:2.5px solid currentColor;border-radius:50%;cursor:pointer;background:none}.hd input:checked{background:currentColor}
+.hd button{min-height:58px;border:0;background:none;padding:8px 0;text-align:left;font-size:20px;line-height:1.25;font-weight:700;cursor:pointer;overflow-wrap:anywhere}.hd.ok button{opacity:.75}
+.hn{display:grid;place-items:center;width:34px;height:34px;border:2px dashed currentColor;border-radius:50%;font-weight:700}.hd .bosh{font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.yo{margin:6px 0 10px}.yl{list-style:none;margin:14px 0 0;padding:0}
+.yl li{display:grid;grid-template-columns:58px 22px 1fr;gap:10px;position:relative;padding-bottom:20px}
+.yl li::before{content:"";position:absolute;left:77px;top:10px;bottom:-10px;width:4px;background:#28303540}.yl li:last-child::before{display:none}
+.yl .bt::before,.yl .nt::before{background:#283035}
+.yl time{font-size:15px;font-weight:700;line-height:22px;text-align:right;white-space:nowrap}
+.yl i{width:22px;height:22px;border-radius:50%;border:3px solid #283035;background:var(--kagit);z-index:1}
+.yl .bt i{background:#283035}.yl .bt.k1 i{background:#7A1730;border-color:#7A1730}.yl .bt.k2 i{background:#D7F542}.yl .nt i{width:12px;height:12px;margin:5px;background:#283035;border:0}
+.yl b,.yl button{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.yl .nt b{font-weight:500;font-size:17px}
+.yl button{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.yl small{display:block;font-size:15px;margin-top:2px}
+.yl .bg{margin-block:4px 6px}.yl .bg div{background:var(--hz);color:var(--hy);border-radius:14px;padding:12px 16px;margin-top:-10px}.yl .bg i{width:30px;height:30px;margin:-4px;background:var(--hz);border:5px solid #283035}.yl .bg b{font-size:21px}
+.yl .ts div{background:var(--gece);color:var(--kagit);border-radius:14px;padding:12px 16px;margin-top:-8px}[data-kisi=batu] .yl .ts div{background:var(--ink)}.yl .ts i{border-radius:6px;background:var(--gece)}
+.yl .gk i{border-color:#7A1730}.yl .gk time{color:#7A1730}
+</style>
+<script type="module" src="app.js"></script>
+</body>
+</html>

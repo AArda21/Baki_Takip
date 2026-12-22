@@ -85,7 +85,7 @@ footer{color:var(--kagit);padding-block:24px 40px;font-size:15px}
 </style>
 <main id="liste"></main>
 <div id="alt"><div class="w"><button type="button" class="ekle" id="yeni">+ İş başlığı ekle</button></div></div>
-<div id="menu" class="w"><button type="button" class="kal" id="m-kop">Listeyi kopyala</button><button type="button" class="kal" id="m-yap">Değişiklik yapıştır</button><button type="button" class="kal" id="m-pro">Projeleri aç</button><button type="button" class="kal" id="m-cik">Çıkış yap</button></div>
+<div id="menu" class="w"><button type="button" class="kal" id="m-kop">Listeyi kopyala</button><button type="button" class="kal" id="m-yap">Değişiklik yapıştır</button><button type="button" class="kal" id="m-pro">Projeleri aç</button><a class="kal ln" href="onizleme/">Önizlemeyi aç</a><button type="button" class="kal" id="m-cik">Çıkış yap</button></div>
 <footer><p class="w" id="kayit">Dokun, işaretle. Yanlış olduysa bir daha dokun. Tarihler öneridir.</p></footer>
 </div>
 <style>
@@ -181,6 +181,7 @@ form :is(input,select){width:100%;min-height:48px;padding:0 12px;border:1.5px so
 <div class="dug" id="b-s"><button type="button" id="b-yukari">Yukarı al</button><button type="button" class="sil" id="b-sil">Başlığı sil</button></div></form></dialog>
 <div id="geri" role="status" hidden><span id="g-y"></span><button type="button" id="g-b">Geri al</button></div>
 <style>
+.ln{display:inline-flex;align-items:center;color:inherit}
 #menu{color:var(--kagit);display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:18px}
 form textarea{resize:vertical;width:100%;min-height:150px;padding:12px;border:1.5px solid #283035;border-radius:10px;background:#fff;color:#14181b;font:inherit}
 #kapi{position:fixed;inset:0;z-index:8;overflow:auto;background:#14213D;color:#FBF7EB;display:grid;align-content:center;justify-items:center;padding:24px 20px;--hale:#FBF7EB}

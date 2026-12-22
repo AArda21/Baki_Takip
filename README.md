@@ -20,3 +20,9 @@ Akif ile Batu'nun ortak iş listesi. Batu ile Konuşalım bölümünde fikir, so
 ## Yedek
 
 `yedek-calisan-surum` dalı, Projeler ve Sohbet eklenmeden önceki (22 Aralık 2026) çalışan sürümdür. Geri dönmek için `main` o haline getirilir; liste Firebase'de durduğu için silinmez.
+
+`ana-surum-22-aralik` dalı, Projeler ve Sohbet'li beğenilen ana sürümdür.
+
+## Önizleme
+
+Yeni özellikler önce `onizleme/` klasöründe denenir: https://aarda21.github.io/Baki_Takip/onizleme/. Aynı Firebase listesini kullanır. Beğenilirse ana sürüme taşınır, beğenilmezse klasör silinir.
