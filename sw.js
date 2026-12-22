@@ -15,7 +15,7 @@ self.addEventListener("push", e => e.waitUntil((async () => {
   let d = {}; try { d = e.data.json(); } catch {}
   const acik = (await clients.matchAll({ type: "window", includeUncontrolled: true })).some(c => c.visibilityState === "visible");
   if (acik && !d.deneme && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return;
-  await self.registration.showNotification(d.b || "BAKİ", { body: d.m || "Yeni bir şey var", icon: "simge-192.png", tag: d.t || "baki", renotify: true, data: { g: d.g || "" } });
+  await self.registration.showNotification(d.b || "BAKİ", { body: d.m || "Yeni bir şey var", icon: d.k === 1 ? "simge-akif-192.png" : "simge-192.png", tag: d.t || "baki", renotify: true, data: { g: d.g || "" } });
 })()));
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -123,7 +123,9 @@ $("b-sil").onclick=async e=>{const b=e.currentTarget,x=B.find(y=>y.id===acik?.k)
   if(!$("fb").open)geri("Başlık silindi",async()=>{await db.doc("basliklar/"+x.id).set(v);for(const[k,d]of K)await db.doc("gorevler/"+k).set(d)})};
 
 const AD={akif:"Akif",batu:"Batu"},kok=document.documentElement;let ayar=null,eski=null;
-function kisi(k){if(!AD[k])return;kok.dataset.kisi=k;$("ben").setAttribute("aria-label",AD[k]+", ayarlar");try{localStorage.setItem("baki-kisi",k)}catch{}}
+// Telefondaki simge kişiye göre: Akif gece mavisi + bordo, Batu yeşil
+function simgeSec(k){const a=k==="akif"?"-akif":"";for(const[q,d]of[['link[rel=manifest]',"manifest"+a+".webmanifest"],['link[rel=apple-touch-icon]',"simge"+a+"-180.png"],['link[rel=icon]',"simge"+a+"-192.png"]]){const l=document.querySelector(q),y=l?.getAttribute("href").replace(/[^/]*$/,d);if(l&&l.getAttribute("href")!==y)l.setAttribute("href",y)}}
+function kisi(k){if(!AD[k])return;simgeSec(k);kok.dataset.kisi=k;$("ben").setAttribute("aria-label",AD[k]+", ayarlar");try{localStorage.setItem("baki-kisi",k)}catch{}}
 try{eski=localStorage.getItem("baki-kisi")}catch{}
 kisi(eski);
 // Kim olduğu giriş yapılan e-postadan anlaşılır: batu ile başlayan Batu, diğeri Akif.
@@ -435,7 +437,7 @@ async function gonder(a,veri){
   const r=await fetch(POSTA.url,{method:"POST",keepalive:true,headers:{"content-type":"text/plain"},body:JSON.stringify({adres:a.endpoint,yetki:await yetki(a.endpoint),govde:b64(await sifrele(a,JSON.stringify(veri)))})}),j=await r.json();
   if(j.kod===404||j.kod===410)db?.doc("abonelikler/"+a.id).delete().catch(()=>{});return j.kod||0}
 // Diğerinin bütün telefonlarına gönderir. Olmazsa sessiz kalır, asıl kayıt zaten yapılmıştır.
-function haber(m,g){if(!POSTA?.url||!POSTA.jwk)return;const veri={b:KIM[ben()],m:String(m).slice(0,180),g,t:g+Date.now()};AB.filter(a=>a.kim===3-ben()).forEach(a=>gonder(a,veri).catch(()=>{}))}
+function haber(m,g){if(!POSTA?.url||!POSTA.jwk)return;const veri={k:3-ben(),b:KIM[ben()],m:String(m).slice(0,180),g,t:g+Date.now()};AB.filter(a=>a.kim===3-ben()).forEach(a=>gonder(a,veri).catch(()=>{}))}
 const bilVar=()=>"Notification"in window&&"serviceWorker"in navigator&&"PushManager"in window;
 const bilIs=()=>{try{return localStorage.getItem("baki-bil")==="1"}catch{return false}},bilYaz=x=>{try{localStorage.setItem("baki-bil",x)}catch{}};
 const bekle10=p=>Promise.race([p,new Promise((_,h)=>setTimeout(()=>h(new Error("süre")),15000))]);
@@ -459,8 +461,8 @@ function bilCiz(){
   $("b-o").textContent=L.length?KIM[o]+": bildirimi açık, "+L.length+" cihaz kayıtlı.":KIM[o]+": bildirimi henüz açmamış. Kendi telefonundan Bildirimleri aç demeli.";
   $("b-ac").hidden=!POSTA?.url||!bilVar()||ac||Notification.permission==="denied";$("b-den").hidden=$("b-kap").hidden=!ac||!POSTA?.url}
 $("b-ac").onclick=async()=>{const h=$("b-dur");h.textContent="Açılıyor";try{if(await Notification.requestPermission()!=="granted"){h.textContent="İzin verilmedi.";return bilCiz()}await aboneOl();bilYaz("1");bilOk=true;h.textContent="Açıldı. Şimdi bir deneme gönder."}catch(e){h.textContent="Açılamadı ("+(e.name||"hata")+": "+String(e.message||"").slice(0,80)+")"}bilCiz();ciz()};
-$("b-den").onclick=async()=>{const h=$("b-dur");h.textContent="Gönderiliyor";try{const k=await gonder(await aboneOl(),{b:"BAKİ",m:"Bildirimler çalışıyor",g:"is",t:"deneme",deneme:1});h.textContent=k>=200&&k<300?"Gönderildi, birazdan telefonuna düşer.":"Gitmedi (kod "+k+"). Bu kodu Claude'a yaz."}catch(e){h.textContent="Postacıya ulaşılamadı. Adresi ve interneti kontrol et."}};
-$("b-od").onclick=async()=>{const h=$("b-h2"),o=3-ben(),L=AB.filter(a=>a.kim===o);h.textContent="Gönderiliyor";const K=await Promise.all(L.map(a=>gonder(a,{b:KIM[ben()],m:"Deneme: bildirim sana ulaştı",g:"is",t:"deneme"+Date.now(),deneme:1}).catch(()=>0)));
+$("b-den").onclick=async()=>{const h=$("b-dur");h.textContent="Gönderiliyor";try{const k=await gonder(await aboneOl(),{k:ben(),b:"BAKİ",m:"Bildirimler çalışıyor",g:"is",t:"deneme",deneme:1});h.textContent=k>=200&&k<300?"Gönderildi, birazdan telefonuna düşer.":"Gitmedi (kod "+k+"). Bu kodu Claude'a yaz."}catch(e){h.textContent="Postacıya ulaşılamadı. Adresi ve interneti kontrol et."}};
+$("b-od").onclick=async()=>{const h=$("b-h2"),o=3-ben(),L=AB.filter(a=>a.kim===o);h.textContent="Gönderiliyor";const K=await Promise.all(L.map(a=>gonder(a,{k:3-ben(),b:KIM[ben()],m:"Deneme: bildirim sana ulaştı",g:"is",t:"deneme"+Date.now(),deneme:1}).catch(()=>0)));
   h.textContent=K.some(k=>k>=200&&k<300)?"Gitti, "+KIM[o]+" telefonuna baksın."+(K.every(k=>k>=200&&k<300)?"":" Eski bir cihaza gitmedi (kod "+K.filter(k=>k<200||k>=300).join(", ")+")."):"Gitmedi (kod "+K.join(", ")+"). "+(K.some(k=>k===404||k===410)?KIM[o]+" bildirimi yeniden açmalı.":"Bu kodu Claude'a yaz.")};
 $("b-kap").onclick=async()=>{bilYaz("0");await aboneSil().catch(()=>{});$("b-dur").textContent="Bu telefonda kapatıldı.";bilCiz();ciz()};
 $("f-pos").onsubmit=async e=>{e.preventDefault();const h=$("b-dur"),url=$("b-url").value.trim().replace(/\/+$/,"");if(!PADR.test(url)){h.textContent="Adres https:// ile başlayıp workers.dev ile bitmeli.";return}
