@@ -1,0 +1,7 @@
+{
+  "name": "baki-takip",
+  "private": true,
+  "type": "module",
+  "scripts": { "derle": "esbuild kaynak/veri.js --bundle --format=esm --minify --target=safari15 --outfile=veri.js" },
+  "devDependencies": { "esbuild": "0.28.2", "firebase": "13.5.1" }
+}

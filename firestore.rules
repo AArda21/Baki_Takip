@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Sadece bu iki hesap okuyup yazabilir.
+    match /{belge=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid in ['AKIF_UID', 'BATU_UID'];
+    }
+  }
+}
