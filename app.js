@@ -15,7 +15,7 @@ para:["Satış",'<path d="M14 14h34l32 32-32 32-34-34z"/><circle cx="30" cy="30"
 $("b-simge").innerHTML=Object.entries(SIM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 const tr=s=>{const p=String(s||"").split("-");return p.length===3&&AY[p[1]-1]?+p[2]+" "+AY[p[1]-1]:"Tarih yok"};
 const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-let B=[],G=[],db=null,hazir=false,yazi="";
+let B=[],G=[],K=[],db=null,hazir=false,yazi="";
 const isler=b=>G.filter(g=>g.baslik===b).sort((x,y)=>(x.tarih||"9999").localeCompare(y.tarih||"9999")||(x.sira||0)-(y.sira||0));
 const NS="http://www.w3.org/2000/svg",H=1092;
 
@@ -46,7 +46,7 @@ async function kayit(f){
   catch(e){yazi=e?.code==="permission-denied"?"Bu hesabın listeyi değiştirme izni yok. Firebase kurallarını kontrol et.":"Değişiklik kaydedilemedi. İnterneti kontrol edip tekrar dene.";ciz();return false}
 }
 const gorev=k=>G.find(g=>g.id===k),govde=({id,...d})=>d;
-$("liste").addEventListener("change",e=>{const k=e.target.dataset.bit;if(k){const v=e.target.checked;kayit(()=>db.doc("gorevler/"+k).update({bitti:v})).then(o=>{if(!o)ciz()})}});
+$("liste").addEventListener("change",e=>{const k=e.target.dataset.bit;if(k){const v=e.target.checked;kayit(()=>db.doc("gorevler/"+k).update({bitti:v,bitiren:v?ben():0,bitis:v?Date.now():0})).then(o=>{if(!o)ciz()})}});
 $("liste").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.kim){const g=gorev(d.kim);if(g)kayit(()=>db.doc("gorevler/"+d.kim).update({kim:((g.kim||0)+1)%4}))}
   else if(d.is)isAc(d.is);else if(d.ekle)isAc(null,d.ekle);else if(d.bas)basAc(d.bas)});
@@ -54,7 +54,7 @@ $("liste").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 let acik=null;
 const emin=(b,ilk)=>{b.classList.remove("emin");b.textContent=ilk};
 function isAc(k,b,v){
-  const g=v||(k?gorev(k):{baslik:b});if(!g)return;acik={tip:"is",k:k||null,b};
+  const g=v||(k?gorev(k):{baslik:b});if(!g)return;acik={tip:"is",k:k||null,b,konu:v?.konu};
   $("fi-b").textContent=k?"İşi düzenle":"Yeni iş";$("i-baslik").innerHTML=B.map(x=>`<option value="${esc(x.id)}">${esc(x.ad)}</option>`).join("");
   $("i-ad").value=g.ad||"";$("i-olcut").value=g.olcut||"";$("i-tarih").value=g.tarih||"";$("i-baslik").value=g.baslik;$("i-kim").value=g.kim||0;
   $("i-s").hidden=!k;$("i-s").style.display=k?"":"none";$("i-h").hidden=true;emin($("i-sil"),"İşi sil");if(!$("fi").open)$("fi").showModal();
@@ -69,10 +69,11 @@ function basAc(k,v){
 const kapat=()=>{for(const i of["fi","fb","fy"])if($(i).open)$(i).close()};
 for(const i of["fi","fb"])$(i).addEventListener("close",()=>acik=null);
 document.querySelectorAll("[data-kapat]").forEach(b=>b.onclick=kapat);
+const ben=()=>({akif:1,batu:2})[document.documentElement.dataset.kisi]||0;
 let mesgul=false;
 async function kaydet(f,h){if(mesgul)return;mesgul=true;const o=await kayit(f);mesgul=false;if(o)kapat();else{$(h).textContent=yazi;$(h).hidden=false}}
-$("f-is").onsubmit=e=>{e.preventDefault();const v=isDeg(),k=acik?.k;if(!v.ad)return;
-  kaydet(()=>k?db.doc("gorevler/"+k).update(v):db.collection("gorevler").doc().set({...v,bitti:false,sira:Date.now()}),"i-h")};
+$("f-is").onsubmit=e=>{e.preventDefault();const v=isDeg(),k=acik?.k,konu=acik?.konu;if(!v.ad)return;
+  kaydet(()=>k?db.doc("gorevler/"+k).update(v):db.collection("gorevler").doc().set({...v,bitti:false,yazan:ben(),sira:Date.now()}),"i-h").then(()=>{if(konu&&!$("fi").open)kayit(()=>db.doc("konular/"+konu).update({iste:true}))})};
 $("f-bas").onsubmit=e=>{e.preventDefault();const v=basDeg(),k=acik?.k;if(!v.ad)return;
   kaydet(()=>k?db.doc("basliklar/"+k).update(v):db.collection("basliklar").doc().set({...v,sira:Date.now()}),"b-h")};
 $("yeni").onclick=()=>basAc(null);
@@ -95,13 +96,55 @@ function kisi(k){if(!AD[k])return;kok.dataset.kisi=k;$("ben").textContent=AD[k];
 const sor=()=>{if(!$("sec").open&&!acik)$("sec").showModal()};
 try{eski=localStorage.getItem("baki-kisi")}catch{}
 kisi(eski);$("ben").onclick=sor;
-for(const[b,k]of[["sa","akif"],["sb","batu"]])$(b).onclick=()=>{kisi(k);$("sec").close();if(ayar)ayar.set({kisi:k}).catch(()=>{})};
+for(const[b,k]of[["sa","akif"],["sb","batu"]])$(b).onclick=()=>{kisi(k);$("sec").close();if(ayar)ayar.birlestir({kisi:k}).catch(()=>{});ozet();konuCiz()};
 ciz();
 
+// Konuşalım: fikir, soru ve kararlar
+const TUR={fikir:"Fikir",soru:"Soru",karar:"Karar"},CEV={olur:"Olur",olmaz:"Olmaz",konusalim:"Konuşalım"};
+const gunu=z=>{const d=new Date(z||0);return z?d.getDate()+" "+AY[d.getMonth()]:""};
+function konuCiz(){
+  const m=ben(),oteki=KIM[3-m]||"Diğeri",S=[...K].sort((a,b)=>(b.zaman||0)-(a.zaman||0)),acikMi=k=>!k.cevap||k.cevap==="konusalim";
+  const bekle=S.filter(k=>!k.cevap&&k.yazan!==m),benim=S.filter(k=>!k.cevap&&k.yazan===m),konus=S.filter(k=>k.cevap==="konusalim"),olur=S.filter(k=>k.cevap==="olur"),olmaz=S.filter(k=>k.cevap==="olmaz");
+  $("rozet").textContent=bekle.length;$("rozet").hidden=!bekle.length;
+  const od=document.activeElement?.id,yarim={};document.querySelectorAll("[data-not]").forEach(e=>{if(e.value)yarim[e.dataset.not]=e.value});
+  const kart=k=>{const i=esc(k.id),cevapla=acikMi(k)&&(k.yazan!==m||k.cevap==="konusalim");
+    const wa="https://wa.me/?text="+encodeURIComponent("BAKİ, "+(TUR[k.tur]||"Fikir").toLowerCase()+": "+k.metin+"\n"+location.origin+location.pathname);
+    return `<article class="ko"><p class="k1"><i class="${k.yazan===2?"b":""}"></i>${KIM[k.yazan]&&k.yazan?KIM[k.yazan]:"BAKİ"}, ${TUR[k.tur]||"Fikir"}, ${gunu(k.zaman)}</p><p class="k2">${esc(k.metin)}</p>`+
+      (k.cevap?`<p class="k3"><b>${CEV[k.cevap]||""}</b>${k.cevaplayan?", "+(KIM[k.cevaplayan]||""):""}${k.gerekce?": "+esc(k.gerekce):""}</p>`:"")+
+      (cevapla?`<input data-not="${i}" id="n-${i}" maxlength="300" autocomplete="off" aria-label="Cevabın" placeholder="Cevabın (boş kalabilir)">`:"")+`<div class="cev">`+
+      (cevapla?Object.entries(CEV).filter(([c])=>c!==k.cevap).map(([c,a])=>`<button type="button"${c==="olur"?' class="ana"':""} id="v-${c}-${i}" data-cev="${c}" data-ko="${i}">${a}</button>`).join(""):"")+
+      (acikMi(k)&&k.yazan===m?`<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp'tan haber ver</a>`:"")+
+      (k.cevap==="olur"&&!k.iste?`<button type="button" class="ana" id="i-${i}" data-ise="${i}">İşe çevir</button>`:"")+
+      (cevapla&&k.yazan!==m?"":`<button type="button" id="x-${i}" data-xko="${i}">Sil</button>`)+`</div></article>`};
+  const bol=(a,L)=>L.length?`<h3>${a}</h3>`+L.map(kart).join(""):"";
+  $("konular").innerHTML=(bol("Cevabını bekliyor",bekle)+bol(oteki+" cevaplayacak",benim)+bol("Konuşulacaklar",konus)+bol("Kararlar",olur)+(olmaz.length?`<details${$("olm")?.open?" open":""} id="olm"><summary>Olmayanlar (${olmaz.length})</summary>${olmaz.map(kart).join("")}</details>`:""))||`<p class="sus">Henüz bir şey yok. Yazdığın fikri ${esc(oteki)} burada tek dokunuşla cevaplar, kabul edilenler Kararlar'da kalır.</p>`;
+  document.querySelectorAll("[data-not]").forEach(e=>{if(yarim[e.dataset.not])e.value=yarim[e.dataset.not]});
+  if(od&&document.activeElement===document.body)$(od)?.focus({preventScroll:true});
+}
+$("f-kon").onsubmit=async e=>{e.preventDefault();const metin=$("k-metin").value.trim();if(!metin||mesgul)return;mesgul=true;
+  const o=await kayit(()=>db.collection("konular").doc().set({metin,tur:new FormData(e.target).get("tur"),yazan:ben(),zaman:Date.now(),cevap:""}));mesgul=false;
+  $("k-h").hidden=o;$("k-h").textContent=o?"":yazi;if(o)$("k-metin").value=""};
+$("konular").addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
+  const k=K.find(x=>x.id===(d.ko||d.ise||d.xko));if(!k)return;
+  if(d.cev){const g=$("n-"+k.id)?.value.trim()||"";if($("n-"+k.id))$("n-"+k.id).value="";kayit(()=>db.doc("konular/"+k.id).update({cevap:d.cev,cevaplayan:ben(),gerekce:g||k.gerekce||"",cevapZaman:Date.now()}))}
+  else if(d.ise){if(!B.length)return sekme("is");isAc(null,B[0].id,{ad:String(k.metin).slice(0,80),baslik:B[0].id,konu:k.id})}
+  else{const v=govde(k);kayit(()=>db.doc("konular/"+k.id).delete()).then(o=>o&&geri("Silindi",()=>db.doc("konular/"+k.id).set(v)))}});
+function sekme(a){document.body.dataset.sekme=a;for(const x of["is","kon"])x===a?$("s-"+x).setAttribute("aria-current","page"):$("s-"+x).removeAttribute("aria-current");scrollTo(0,0)}
+$("s-is").onclick=()=>sekme("is");$("s-kon").onclick=()=>sekme("kon");
+
+// Sen yokken: son girişten beri diğerinin yaptıkları
+let once=0,gelen={};
+function ozet(){
+  const m=ben(),o=3-m,e=$("yok");if(!once||!m||!gelen.gorevler||!gelen.konular){e.hidden=true;return}
+  const b=G.filter(g=>g.bitti&&g.bitiren===o&&g.bitis>once).length,y=G.filter(g=>g.yazan===o&&g.sira>once).length,k=K.filter(x=>x.yazan===o&&x.zaman>once).length,c=K.filter(x=>x.yazan===m&&x.cevaplayan===o&&x.cevapZaman>once).length;
+  const L=[b&&b+" iş bitirdi",y&&y+" iş ekledi",k&&k+" şey yazdı",c&&c+" cevap verdi"].filter(Boolean);
+  e.hidden=!L.length;e.textContent="Sen yokken "+KIM[o]+" "+L.join(", ")+".";
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&ayar&&ben())ayar.birlestir({son:Date.now()}).catch(()=>{})});
 const kapi=m=>{$("kapi").hidden=false;$("g-h").textContent=m||""};
 const HATA={"auth/invalid-credential":"E-posta ya da parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/invalid-email":"E-posta adresi hatalı."};
 const hata=e=>HATA[e?.code]||"Olmadı, tekrar dene.";
-const YOL=/^(basliklar|gorevler)\/[A-Za-z0-9_-]{1,60}$/;
+const YOL=/^(basliklar|gorevler|konular)\/[A-Za-z0-9_-]{1,60}$/;
 function denetle(x){
   const L=x?.islemler;
   if(typeof x?.id!=="string"||!/^[A-Za-z0-9_-]{3,60}$/.test(x.id)||!Array.isArray(L)||!L.length||L.length>300)return false;
@@ -116,7 +159,7 @@ $("f-yap").onsubmit=async e=>{e.preventDefault();const h=m=>{$("y-h").textConten
   if(!denetle(x))return h("Bu metin BAKİ listesine ait değil.");
   try{if(await db.uygula(x.id,x.islemler))kapat();else h("Bu değişiklik daha önce uygulanmış.")}catch{h("Uygulanamadı. İnterneti kontrol edip tekrar dene.")}};
 $("m-kop").onclick=async()=>{
-  const m=B.map(b=>b.ad+" ["+b.id+"]\n"+isler(b.id).map(g=>(g.bitti?"[x] ":"[ ] ")+g.ad+" | "+(g.tarih||"tarih yok")+" | "+(g.kim?KIM[g.kim]:"kim belli değil")+" ["+g.id+"]").join("\n")).join("\n\n");
+  const m=B.map(b=>b.ad+" ["+b.id+"]\n"+isler(b.id).map(g=>(g.bitti?"[x] ":"[ ] ")+g.ad+" | "+(g.tarih||"tarih yok")+" | "+(g.kim?KIM[g.kim]:"kim belli değil")+" ["+g.id+"]").join("\n")).join("\n\n")+(K.length?"\n\nKonuşalım\n"+K.map(k=>(KIM[k.yazan]||"?")+", "+(TUR[k.tur]||"")+": "+k.metin+(k.cevap?" => "+CEV[k.cevap]+(k.gerekce?" ("+k.gerekce+")":""):" => cevap yok")+" ["+k.id+"]").join("\n"):"");
   try{await navigator.clipboard.writeText(m);$("m-kop").textContent="Kopyalandı"}catch{$("m-kop").textContent="Kopyalanamadı"}setTimeout(()=>$("m-kop").textContent="Listeyi kopyala",2500)};
 
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -128,7 +171,7 @@ else{
   $("m-cik").onclick=()=>v.cikis();
   v.kullanici(async u=>{
     kes.forEach(f=>f());kes=[];kapat();
-    if(!u){db=null;ayar=null;B=[];G=[];hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
+    if(!u){db=null;ayar=null;B=[];G=[];K=[];once=0;gelen={};konuCiz();ozet();sekme("is");hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
     db=v;$("kapi").hidden=true;$("f-gir").hidden=true;
     const gel={},gec=setTimeout(()=>{yazi=B.length?"Son kaydedilen liste görünüyor, güncel olmayabilir.":"Liste henüz açılamadı. İnterneti kontrol et.";ciz()},10000);
     const dinle=(ad,yaz)=>kes.push(db.collection(ad).onSnapshot(s=>{
@@ -137,9 +180,9 @@ else{
       if(gel.basliklar&&gel.gorevler&&!hazir){clearTimeout(gec);yazi="";hazir=true}
       if(hazir&&/^(Son|Liste)/.test(yazi))yazi="";
       ciz()},e=>{clearTimeout(gec);yazi=e?.code==="permission-denied"?"Bu hesabın listeyi görme izni yok. Firebase kurallarını kontrol et.":"Ortak listeyle bağlantı koptu. Sayfayı yenile.";ciz()}));
-    dinle("basliklar",x=>B=x);dinle("gorevler",x=>G=x);
+    dinle("basliklar",x=>B=x);dinle("gorevler",x=>{G=x;gelen.gorevler=1;ozet()});dinle("konular",x=>{K=x;gelen.konular=1;konuCiz();ozet()});
     ayar=db.doc("kisiler/"+u.uid);
-    try{const s=await ayar.get(),k=s.exists&&s.data().kisi;if(AD[k])kisi(k);else sor()}catch{if(!AD[eski])sor()}
+    try{const s=await ayar.get(),x=s.exists?s.data():{};once=x.son||0;if(AD[x.kisi])kisi(x.kisi);else sor();konuCiz();ozet();ayar.birlestir({son:Date.now()}).catch(()=>{})}catch{if(!AD[eski])sor()}
     uzaktan();
   });
 }

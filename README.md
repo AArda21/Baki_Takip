@@ -1,6 +1,6 @@
 # BAKİ yol haritası
 
-Akif ile Batu'nun ortak iş listesi. Sayfa GitHub Pages'te, liste Firebase'de durur.
+Akif ile Batu'nun ortak iş listesi. Batu ile Konuşalım bölümünde fikir, soru ve kararlar tutulur. Sayfa GitHub Pages'te, liste Firebase'de durur.
 
 ## Kurulum (bir kere)
 

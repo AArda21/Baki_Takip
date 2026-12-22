@@ -13,7 +13,7 @@ export function baslat(ayar) {
     const r = doc(fs, yol);
     return {
       get: async () => { const s = await getDoc(r); return { exists: s.exists(), data: () => s.data(), metadata: s.metadata }; },
-      set: d => yaz(setDoc(r, d)), update: d => yaz(updateDoc(r, d)), delete: () => yaz(deleteDoc(r)),
+      set: d => yaz(setDoc(r, d)), birlestir: d => yaz(setDoc(r, d, { merge: true })), update: d => yaz(updateDoc(r, d)), delete: () => yaz(deleteDoc(r)),
     };
   };
   return {
