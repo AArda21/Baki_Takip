@@ -451,13 +451,17 @@ const bilAcik=()=>bilVar()&&Notification.permission==="granted"&&bilIs();
 function bilHazir(){if(postaBek&&db){const u=postaBek;postaBek="";bilAc(u)}if(gitBek&&db){git(gitBek);gitBek=""}if($("fbil").open)bilCiz();if(!bilOk&&POSTA?.pub&&bilAcik()){bilOk=true;aboneOl().catch(()=>{bilOk=false})}}
 function bilSerit(){let z=0;try{z=+localStorage.getItem("baki-bilsonra")||0}catch{}
   return POSTA?.url&&bilVar()&&!bilAcik()&&Notification.permission!=="denied"&&Date.now()-z>3*864e5?`<section class="a1 dus"><div class="w bls"><b>Bildirimler bu telefonda kapalı</b><div class="cev"><button type="button" class="ana" id="bs-a" data-bil="ac">Bildirimleri aç</button><button type="button" id="bs-s" data-bil="sonra">Sonra</button></div></div></section>`:""}
-function bilAc(u){$("b-dur").textContent="";$("b-url").value=u||POSTA?.url||"";$("b-pos").open=!!u||!POSTA?.url;bilCiz();if(!$("fbil").open)$("fbil").showModal()}
+function bilAc(u){$("b-dur").textContent=$("b-h2").textContent="";$("b-url").value=u||POSTA?.url||"";$("b-pos").open=!!u||!POSTA?.url;bilCiz();if(!$("fbil").open)$("fbil").showModal()}
 function bilCiz(){
   const ios=/iPhone|iPad/.test(navigator.userAgent),ac=bilAcik();
   $("b-m").textContent=!POSTA?.url?"Önce postacı bağlanmalı. Aşağıdaki kurulumu bir kişi bir kez yapınca ikiniz için de çalışır.":!bilVar()?(ios?"iPhone'da bildirim için uygulama ana ekrandan açılmalı: Safari'de Paylaş, sonra Ana Ekrana Ekle. Oradaki simgeden girip buraya geri gel.":"Bu tarayıcı bildirimi desteklemiyor. Chrome ile aç."):Notification.permission==="denied"?"Bu telefonda bildirime izin verilmemiş. Telefonun ayarlarından bu uygulama için bildirimi aç.":ac?"Açık. "+KIM[3-ben()]+" mesaj, durum, soru, karar ya da sana iş yazınca telefonuna gelir.":"Kapalı. Açınca mesaj, durum, soru, karar ve sana yazılan işler telefonuna gelir.";
+  const o=3-ben(),L=AB.filter(a=>a.kim===o);$("b-o").hidden=$("b-od").hidden=!POSTA?.url;$("b-od").hidden=!POSTA?.url||!L.length;$("b-od").textContent=KIM[o]+"'ya deneme gönder";if(o===1)$("b-od").textContent="Akif'e deneme gönder";
+  $("b-o").textContent=L.length?KIM[o]+": bildirimi açık, "+L.length+" cihaz kayıtlı.":KIM[o]+": bildirimi henüz açmamış. Kendi telefonundan Bildirimleri aç demeli.";
   $("b-ac").hidden=!POSTA?.url||!bilVar()||ac||Notification.permission==="denied";$("b-den").hidden=$("b-kap").hidden=!ac||!POSTA?.url}
 $("b-ac").onclick=async()=>{const h=$("b-dur");h.textContent="Açılıyor";try{if(await Notification.requestPermission()!=="granted"){h.textContent="İzin verilmedi.";return bilCiz()}await aboneOl();bilYaz("1");bilOk=true;h.textContent="Açıldı. Şimdi bir deneme gönder."}catch(e){h.textContent="Açılamadı ("+(e.name||"hata")+": "+String(e.message||"").slice(0,80)+")"}bilCiz();ciz()};
 $("b-den").onclick=async()=>{const h=$("b-dur");h.textContent="Gönderiliyor";try{const k=await gonder(await aboneOl(),{b:"BAKİ",m:"Bildirimler çalışıyor",g:"is",t:"deneme",deneme:1});h.textContent=k>=200&&k<300?"Gönderildi, birazdan telefonuna düşer.":"Gitmedi (kod "+k+"). Bu kodu Claude'a yaz."}catch(e){h.textContent="Postacıya ulaşılamadı. Adresi ve interneti kontrol et."}};
+$("b-od").onclick=async()=>{const h=$("b-h2"),o=3-ben(),L=AB.filter(a=>a.kim===o);h.textContent="Gönderiliyor";const K=await Promise.all(L.map(a=>gonder(a,{b:KIM[ben()],m:"Deneme: bildirim sana ulaştı",g:"is",t:"deneme"+Date.now(),deneme:1}).catch(()=>0)));
+  h.textContent=K.some(k=>k>=200&&k<300)?"Gitti, "+KIM[o]+" telefonuna baksın."+(K.every(k=>k>=200&&k<300)?"":" Eski bir cihaza gitmedi (kod "+K.filter(k=>k<200||k>=300).join(", ")+")."):"Gitmedi (kod "+K.join(", ")+"). "+(K.some(k=>k===404||k===410)?KIM[o]+" bildirimi yeniden açmalı.":"Bu kodu Claude'a yaz.")};
 $("b-kap").onclick=async()=>{bilYaz("0");await aboneSil().catch(()=>{});$("b-dur").textContent="Bu telefonda kapatıldı.";bilCiz();ciz()};
 $("f-pos").onsubmit=async e=>{e.preventDefault();const h=$("b-dur"),url=$("b-url").value.trim().replace(/\/+$/,"");if(!PADR.test(url)){h.textContent="Adres https:// ile başlayıp workers.dev ile bitmeli.";return}
   h.textContent="Kaydediliyor";let v={url};if(!POSTA?.jwk){const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]),j=await crypto.subtle.exportKey("jwk",k.privateKey);v={url,pub:b64(await crypto.subtle.exportKey("raw",k.publicKey)),jwk:{kty:j.kty,crv:j.crv,x:j.x,y:j.y,d:j.d}}}
@@ -545,7 +549,7 @@ else{
       if(hazir&&/^(Son|Liste)/.test(yazi))yazi="";
       ciz()},e=>{clearTimeout(gec);yazi=e?.code==="permission-denied"?"Bu hesabın listeyi görme izni yok. Firebase kurallarını kontrol et.":"Ortak listeyle bağlantı koptu. Sayfayı yenile.";ciz()}));
     dinle("basliklar",x=>B=x);dinle("gorevler",x=>{G=x;gelen.gorevler=1;ozet()});dinle("konular",x=>{K=x;gelen.konular=1;konuCiz();ozet()});
-    dinle("ayarlar",x=>{TEL=x.find(y=>y.id==="ortak")||{};POSTA=x.find(y=>y.id==="posta")||null;konuCiz();bilHazir()});dinle("abonelikler",x=>AB=x);
+    dinle("ayarlar",x=>{TEL=x.find(y=>y.id==="ortak")||{};POSTA=x.find(y=>y.id==="posta")||null;konuCiz();bilHazir()});dinle("abonelikler",x=>{AB=x;if($("fbil").open)bilCiz()});
     dinle("projeler",x=>PR=x);dinle("haftalar",x=>HF=x);dinle("linkler",x=>{LN=x;rafCiz()});dinle("bulusma",x=>{BL=x;bulCiz()});
     kes.push(db.son("durumlar",60,s=>{DU=s.docs.map(d=>({...d.data(),id:d.id}));ciz();durCiz();if($("fg").open)durumGoster();else durumGel()},()=>{}));
     kes.push(db.son("kaldik",100,s=>{N=s.docs.map(d=>({...d.data(),id:d.id}));ciz()},()=>{}));
