@@ -152,8 +152,8 @@ function ozet(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&ayar&&ben())ayar.birlestir({son:Date.now()}).catch(()=>{})});
 const kapi=m=>{$("kapi").hidden=false;$("g-h").textContent=m||""};
-const HATA={"auth/invalid-credential":"Parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/user-not-found":"Bu kişi Firebase'de eklenmemiş."};
-const hata=e=>HATA[e?.code]||"Olmadı, tekrar dene.";
+const HATA={"auth/wrong-password":"Parola yanlış.","auth/invalid-login-credentials":"Parola yanlış.","auth/missing-password":"Parolanı yaz.","auth/operation-not-allowed":"Firebase'de Email/Password girişi kapalı.","auth/invalid-credential":"Parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/user-not-found":"Bu kişi Firebase'de eklenmemiş."};
+const hata=e=>HATA[e?.code]||"Giriş olmadı. Hata: "+(e?.code||e?.message||"bilinmiyor");
 const YOL=/^(basliklar|gorevler|konular)\/[A-Za-z0-9_-]{1,60}$/;
 function denetle(x){
   const L=x?.islemler;
