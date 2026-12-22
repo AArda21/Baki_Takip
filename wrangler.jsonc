@@ -1,0 +1,7 @@
+{
+  // Bildirim postacısı (posta/index.js). Cloudflare bu depoyu doğrudan içe aktarınca bunu kullanır.
+  "name": "baki-takip",
+  "main": "posta/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+}
