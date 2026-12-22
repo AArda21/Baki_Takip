@@ -118,7 +118,7 @@ function konuCiz(){
   const tel=TEL["tel"+(3-m)]||"";
   const kart=k=>{const i=esc(k.id),cevapla=acikMi(k)&&(k.yazan!==m||k.cevap==="konusalim");
     const wa="https://wa.me/"+tel+"?text="+encodeURIComponent("BAKİ, "+(TUR[k.tur]||"Fikir").toLowerCase()+": "+k.metin+"\n"+location.origin+location.pathname);
-    return `<article class="ko"><p class="k1"><i class="${k.yazan===2?"b":""}"></i>${KIM[k.yazan]&&k.yazan?KIM[k.yazan]:"BAKİ"}, ${TUR[k.tur]||"Fikir"}, ${gunu(k.zaman)}</p><p class="k2">${esc(k.metin)}</p>`+
+    return `<article class="ko"><p class="k1"><i class="${k.yazan===2?"b":k.yazan?"":"c"}"></i>${KIM[k.yazan]&&k.yazan?KIM[k.yazan]:"Claude"}, ${TUR[k.tur]||"Fikir"}, ${gunu(k.zaman)}</p><p class="k2">${esc(k.metin)}</p>`+
       (k.cevap?`<p class="k3"><b>${CEV[k.cevap]||""}</b>${k.cevaplayan?", "+(KIM[k.cevaplayan]||""):""}${k.gerekce?": "+esc(k.gerekce):""}</p>`:"")+
       (cevapla?`<input data-not="${i}" id="n-${i}" maxlength="300" autocomplete="off" aria-label="Cevabın" placeholder="Cevabın (boş kalabilir)">`:"")+`<div class="cev">`+
       (cevapla?Object.entries(CEV).filter(([c])=>c!==k.cevap).map(([c,a])=>`<button type="button"${c==="olur"?' class="ana"':""} id="v-${c}-${i}" data-cev="${c}" data-ko="${i}">${a}</button>`).join(""):"")+
@@ -150,7 +150,7 @@ function ozet(){
   const L=[b&&b+" iş bitirdi",y&&y+" iş ekledi",k&&k+" şey yazdı",c&&c+" cevap verdi"].filter(Boolean);
   e.hidden=!L.length;e.textContent="Sen yokken "+KIM[o]+" "+L.join(", ")+".";
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&ayar&&ben())ayar.birlestir({son:Date.now()}).catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)uzaktan();if(document.hidden&&ayar&&ben())ayar.birlestir({son:Date.now()}).catch(()=>{})});
 const kapi=m=>{$("kapi").hidden=false;$("g-h").textContent=m||""};
 const HATA={"auth/wrong-password":"Parola yanlış.","auth/invalid-login-credentials":"Parola yanlış.","auth/missing-password":"Parolanı yaz.","auth/operation-not-allowed":"Firebase'de Email/Password girişi kapalı.","auth/invalid-credential":"Parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/user-not-found":"Bu kişi Firebase'de eklenmemiş."};
 const hata=e=>HATA[e?.code]||"Giriş olmadı. Hata: "+(e?.code||e?.message||"bilinmiyor");
@@ -161,7 +161,7 @@ function denetle(x){
   return L.every(o=>o&&YOL.test(o.path)&&(o.op==="delete"||(["set","update"].includes(o.op)&&o.data&&typeof o.data==="object"&&!Array.isArray(o.data))));
 }
 async function uzaktan(){
-  try{const x=await(await fetch("claude/degisiklik.json",{cache:"no-store"})).json();if(x.id&&denetle(x))await db.uygula(x.id,x.islemler)}catch(e){console.warn("Uzak değişiklik uygulanamadı",e)}
+  try{const x=await(await fetch("claude/degisiklik.json?"+Date.now(),{cache:"no-store"})).json();if(x.id&&denetle(x))await db.uygula(x.id,x.islemler)}catch(e){console.warn("Uzak değişiklik uygulanamadı",e)}
 }
 $("m-yap").onclick=()=>{$("y-m").value="";$("y-h").hidden=true;$("fy").showModal()};
 $("f-yap").onsubmit=async e=>{e.preventDefault();const h=m=>{$("y-h").textContent=m;$("y-h").hidden=false};let x;
