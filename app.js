@@ -124,7 +124,7 @@ $("b-sil").onclick=async e=>{const b=e.currentTarget,x=B.find(y=>y.id===acik?.k)
 
 const AD={akif:"Akif",batu:"Batu"},kok=document.documentElement;let ayar=null,eski=null;
 // Telefondaki simge kişiye göre: Akif gece mavisi + bordo, Batu yeşil
-function simgeSec(k){const a=k==="akif"?"-akif":"";for(const[q,d]of[['link[rel=manifest]',"manifest"+a+".webmanifest"],['link[rel=apple-touch-icon]',"simge"+a+"-180.png"],['link[rel=icon]',"simge"+a+"-192.png"]]){const l=document.querySelector(q),y=l?.getAttribute("href").replace(/[^/]*$/,d);if(l&&l.getAttribute("href")!==y)l.setAttribute("href",y)}}
+function simgeSec(k){const a=k==="akif"?"-akif":"";for(const[q,d]of[['link[rel=manifest]',"manifest"+a+".webmanifest"],['link[rel=apple-touch-icon]',"simge"+(a&&"-akif2")+"-180.png"],['link[rel=icon]',"simge"+(a&&"-akif2")+"-192.png"]]){const l=document.querySelector(q),y=l?.getAttribute("href").replace(/[^/]*$/,d);if(l&&l.getAttribute("href")!==y)l.setAttribute("href",y)}}
 function kisi(k){if(!AD[k])return;simgeSec(k);kok.dataset.kisi=k;$("ben").setAttribute("aria-label",AD[k]+", ayarlar");try{localStorage.setItem("baki-kisi",k)}catch{}}
 try{eski=localStorage.getItem("baki-kisi")}catch{}
 kisi(eski);
