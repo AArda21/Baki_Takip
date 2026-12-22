@@ -26,3 +26,7 @@ Akif ile Batu'nun ortak iş listesi. Batu ile Konuşalım bölümünde fikir, so
 ## Önizleme
 
 Yeni özellikler önce `onizleme/` klasöründe denenir: https://aarda21.github.io/Baki_Takip/onizleme/. Aynı Firebase listesini kullanır. Beğenilirse ana sürüme taşınır, beğenilmezse klasör silinir.
+
+## Bildirimler
+
+`posta/` küçük bir Cloudflare Worker. Uygulama bildirimi telefonda şifreler, postacı sadece iletir. Adresi ve anahtar Firestore `ayarlar/posta` içinde durur, bu depoda durmaz. Telefon kayıtları `abonelikler` içindedir.

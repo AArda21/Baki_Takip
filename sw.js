@@ -10,3 +10,19 @@ self.addEventListener("fetch", e => {
     return r;
   }).catch(async () => (await caches.match(e.request)) || Response.error()));
 });
+// Bildirim geldi. Uygulama o an açıksa ekrana ayrıca düşürme (iPhone her bildirimi göstermeyi şart koşar).
+self.addEventListener("push", e => e.waitUntil((async () => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  const acik = (await clients.matchAll({ type: "window", includeUncontrolled: true })).some(c => c.visibilityState === "visible");
+  if (acik && !d.deneme && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return;
+  await self.registration.showNotification(d.b || "BAKİ", { body: d.m || "Yeni bir şey var", icon: "simge-192.png", tag: d.t || "baki", renotify: true, data: { g: d.g || "" } });
+})()));
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const g = e.notification.data?.g || "";
+  e.waitUntil((async () => {
+    const c = (await clients.matchAll({ type: "window", includeUncontrolled: true }))[0];
+    if (c) { try { await c.focus(); c.postMessage({ git: g }); return; } catch {} }
+    await clients.openWindow(self.registration.scope + (g ? "#git=" + g : ""));
+  })());
+});

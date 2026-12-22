@@ -45,7 +45,7 @@ function ciz(){
   const P=projeAcik()?PR:[],bagli=new Set(P.map(p=>p.baslik)),B2=B.filter(b=>!bagli.has(b.id)),m=ben(),yarin=gunEkle(1);
   const yakin=T.filter(x=>!x.bitti&&((x.tarih&&x.tarih<=yarin)||(m&&x.bekle===m))).sort((x,y)=>(y.bekle===m)-(x.bekle===m)||(x.tarih||"9999").localeCompare(y.tarih||"9999")).slice(0,5);
   const ne=neBul(),yk=yakin.filter(g=>g.id!==ne?.id),hs=[1,2,3].map(i=>hedef(0,i)).filter(x=>x.m),n0=sonNot();
-  $("liste").innerHTML=!hazir?`<section class="a1"><div class="w"><h2>Liste yükleniyor</h2></div></section>`:durumSerit()+(ne?neKart(ne):"")+
+  $("liste").innerHTML=!hazir?`<section class="a1"><div class="w"><h2>Liste yükleniyor</h2></div></section>`:bilSerit()+durumSerit()+(ne?neKart(ne):"")+
     (yk.length?`<section class="a1 yk"><div class="w"><h2>Bugün ve yakında</h2>${yk.map(g=>satir(g,"y")).join("")}</div></section>`:"")+
     `<section class="a1 alt0"><div class="w"><button type="button" class="kp" id="s-haf" data-git="hafta"><span>Bu hafta</span><small>${hs.length?hs.filter(x=>x.ok).length+"/"+hs.length+" hedef":"hedef seçin"}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" class="kp" id="s-kal" data-git="hafta"><span>Nerede kaldık</span><small class="kis">${n0?esc(n0.m):"not yok"}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -75,6 +75,8 @@ $(yer).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
   else if(d.neal)kayit(()=>db.doc("gorevler/"+d.neal).update({kim:ben()}));
   else if(d.nebit){const k=d.nebit;kayit(()=>db.doc("gorevler/"+k).update({bitti:true,bitiren:ben(),bitis:Date.now()})).then(o=>o&&geri("Bitti, eline sağlık",()=>db.doc("gorevler/"+k).update({bitti:false,bitiren:0,bitis:0})))}
   else if(d.durum)durumAc(d.durum);
+  else if(d.bil==="ac")bilAc();
+  else if(d.bil){try{localStorage.setItem("baki-bilsonra",Date.now())}catch{}ciz()}
   else if(d.is)isAc(d.is);else if(d.ekle)isAc(null,d.ekle);else if(d.bas)basAc(d.bas);else projeTik(d,b)});
 }
 
@@ -93,14 +95,16 @@ function basAc(k,v){
   $("fb-b").textContent=k?"Başlığı düzenle":"Yeni iş başlığı";$("b-ad").value=b.ad||"";$("b-not").value=b.not||"";$("b-simge").value=SIM[b.simge]?b.simge:"kup";
   $("b-s").style.display=k?"":"none";$("b-yukari").disabled=B[0]?.id===k;$("b-h").hidden=true;emin($("b-sil"),"Başlığı sil");if(!$("fb").open)$("fb").showModal();
 }
-const kapat=()=>{for(const i of["fi","fb","fy","ft","fp","fs","fk","fh","fa","fo","fl","fm","fe","fd","fz","fg","ff"])if($(i).open)$(i).close()};
+const kapat=()=>{for(const i of["fi","fb","fy","ft","fp","fs","fk","fh","fa","fo","fl","fm","fe","fd","fz","fg","ff","fbil"])if($(i).open)$(i).close()};
 for(const i of["fi","fb"])$(i).addEventListener("close",()=>acik=null);
 document.querySelectorAll("[data-kapat]").forEach(b=>b.onclick=kapat);
 const ben=()=>({akif:1,batu:2})[document.documentElement.dataset.kisi]||0;
 let mesgul=false;
 async function kaydet(f,h){if(mesgul)return;mesgul=true;const o=await kayit(f);mesgul=false;if(o)kapat();else{$(h).textContent=yazi;$(h).hidden=false}}
 $("f-is").onsubmit=e=>{e.preventDefault();const v=isDeg(),k=acik?.k,konu=acik?.konu,bul=acik?.bul;if(!v.ad)return;
-  kaydet(()=>k?db.doc("gorevler/"+k).update(v):db.collection("gorevler").doc().set({...v,bitti:false,yazan:ben(),sira:Date.now()}),"i-h").then(()=>{if(konu&&!$("fi").open)kayit(()=>db.doc("konular/"+konu).update({iste:true}));if(bul&&!$("fi").open)kayit(()=>db.doc("bulusma/"+bul).update({ok:true,okz:Date.now()}))})};
+  const o=3-ben(),es=k?G.find(x=>x.id===k):null,hb=v.bekle===o&&es?.bekle!==o?"Seni bekliyor: "+v.ad:v.kim===o&&es?.kim!==o?"Sana iş: "+v.ad:"";
+  const yz=f=>async()=>{await f();if(hb)haber(hb,"is")};
+  kaydet(yz(()=>k?db.doc("gorevler/"+k).update(v):db.collection("gorevler").doc().set({...v,bitti:false,yazan:ben(),sira:Date.now()})),"i-h").then(()=>{if(konu&&!$("fi").open)kayit(()=>db.doc("konular/"+konu).update({iste:true}));if(bul&&!$("fi").open)kayit(()=>db.doc("bulusma/"+bul).update({ok:true,okz:Date.now()}))})};
 $("f-bas").onsubmit=e=>{e.preventDefault();const v=basDeg(),k=acik?.k;if(!v.ad)return;
   kaydet(()=>k?db.doc("basliklar/"+k).update(v):db.collection("basliklar").doc().set({...v,sira:Date.now()}),"b-h")};
 $("i-e1").onclick=()=>{const k=acik?.k;kapat();if(k)ertele(k,1)};$("i-e7").onclick=()=>{const k=acik?.k;kapat();if(k)ertele(k,7)};
@@ -157,12 +161,12 @@ function konuCiz(){
   if(od&&document.activeElement===document.body)$(od)?.focus({preventScroll:true});
 }
 $("f-kon").onsubmit=async e=>{e.preventDefault();const metin=$("k-metin").value.trim();if(!metin||mesgul)return;mesgul=true;
-  const o=await kayit(()=>db.collection("konular").doc().set({metin,tur:new FormData(e.target).get("tur"),yazan:ben(),zaman:Date.now(),cevap:""}));mesgul=false;
+  const o=await kayit(()=>db.collection("konular").doc().set({metin,tur:new FormData(e.target).get("tur"),yazan:ben(),zaman:Date.now(),cevap:""}));mesgul=false;if(o)haber((TUR[new FormData(e.target).get("tur")]||"Fikir")+": "+metin,"kar");
   $("k-h").hidden=o;$("k-h").textContent=o?"":yazi;if(o){$("k-metin").value="";$("fd").close()}};
 $("konular").addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
   if(d.tel)return telAc("Önce "+(KIM[3-ben()]||"diğerinin")+" için numara yaz.");
   const k=K.find(x=>x.id===(d.ko||d.ise||d.xko));if(!k)return;
-  if(d.cev){const g=$("n-"+k.id)?.value.trim()||"";if($("n-"+k.id))$("n-"+k.id).value="";kayit(()=>db.doc("konular/"+k.id).update({cevap:d.cev,cevaplayan:ben(),gerekce:g||k.gerekce||"",cevapZaman:Date.now()}))}
+  if(d.cev){const g=$("n-"+k.id)?.value.trim()||"";if($("n-"+k.id))$("n-"+k.id).value="";kayit(()=>db.doc("konular/"+k.id).update({cevap:d.cev,cevaplayan:ben(),gerekce:g||k.gerekce||"",cevapZaman:Date.now()})).then(o=>o&&haber((CEV[d.cev]||"Cevap")+": "+k.metin,"kar"))}
   else if(d.ise){if(!B.length)return sekme("is");isAc(null,B[0].id,{ad:String(k.metin).slice(0,80),baslik:B[0].id,konu:k.id})}
   else{const v=govde(k);kayit(()=>db.doc("konular/"+k.id).delete()).then(o=>o&&geri("Silindi",()=>db.doc("konular/"+k.id).set(v)))}});
 function sekme(a){if(a==="pro"&&!projeAcik())a="is";document.body.dataset.sekme=a;for(const x of["is","pro","kon"])x===a?$("s-"+x).setAttribute("aria-current","page"):$("s-"+x).removeAttribute("aria-current");scrollTo(0,0);sohbetBak()}
@@ -374,7 +378,7 @@ const durSur=()=>{const t=new FormData($("f-dur")).get("dtur");$("d-suk").hidden
 $("d-tur").innerHTML=Object.entries(DUR).map(([k,a],i)=>`<label><input type="radio" name="dtur" value="${k}"${i?"":" checked"}><span>${a}</span></label>`).join("");$("d-tur").onchange=durSur;
 $("d-foto").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("d-h").hidden=false;$("d-h").textContent="Fotoğraf hazırlanıyor";try{dFoto=await kucult(f);const i=new Image;i.src=dFoto.d;i.alt="Seçilen fotoğraf";$("d-on").replaceChildren(i);$("d-fy").textContent="Fotoğrafı değiştir";$("d-h").hidden=true}catch{$("d-h").textContent="Bu fotoğraf açılamadı. Başka bir fotoğraf dene."}};
 $("f-dur").onsubmit=e=>{e.preventDefault();const v=new FormData(e.target),tur=v.get("dtur"),t=$("d-sure").value;let bit=0;if(!$("d-suk").hidden&&t){const[h,m]=t.split(":").map(Number),d=new Date;d.setHours(h,m,0,0);if(d<=new Date)d.setDate(d.getDate()+1);bit=+d}
-  const f=dFoto;kaydet(async()=>{const foto=f?await fotoYaz(f):"";await db.collection("durumlar").doc().set({tur,not:$("d-not").value.trim(),proje:$("d-pro").value||"",bit,yazan:ben(),zaman:Date.now(),kapali:false,...(foto?{foto,oran:f.oran}:{})})},"d-h")};
+  const f=dFoto;kaydet(async()=>{const foto=f?await fotoYaz(f):"";await db.collection("durumlar").doc().set({tur,not:$("d-not").value.trim(),proje:$("d-pro").value||"",bit,yazan:ben(),zaman:Date.now(),kapali:false,...(foto?{foto,oran:f.oran}:{})});haber(DUR[tur]+($("d-not").value.trim()?": "+$("d-not").value.trim():""),"durum")},"d-h")};
 const gorulmemis=()=>{const m=ben();return m?DU.filter(x=>x.yazan===3-m&&!x.gor?.[m]&&!gecDur.has(x.id)&&Date.now()-x.zaman<7*864e5):[]};
 function durumGel(){if(document.hidden||!db||document.querySelector("dialog[open]")||!$("kapi").hidden||document.activeElement?.matches("input:not([type=checkbox]),textarea"))return;const L=gorulmemis();if(L.length)durumAc(L[0].id)}
 addEventListener("focusout",()=>setTimeout(durumGel,400));
@@ -388,13 +392,13 @@ function durumGoster(){
   <form id="f-cev"><input id="g-c" maxlength="200" autocomplete="off" aria-label="Cevabın" placeholder="Cevap yaz"><button type="submit">Gönder</button></form>
   <div class="cev">${yeni?`<button type="button" class="ana" data-ggor="1">Gördüm</button>${(x.tur==="yardim"?["Geliyorum","Seni arıyorum"]:["Eline sağlık"]).map(t=>`<button type="button" data-ghiz="${t}">${t}</button>`).join("")}`:`<button type="button" class="ana" data-gkap="1">Kapat</button>`}${x.yazan===m&&!x.gor?.[3-m]&&tel?`<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp'tan haber ver</a>`:""}${x.yazan===m?`<button type="button" data-gsil="1">Sil</button>`:""}</div></div>`;fotoDoldur($("g-i"));
   $("f-cev").onsubmit=e=>{e.preventDefault();const t=$("g-c").value.trim();if(t)cevapla(x,t)}}
-const cevapla=(x,t)=>kayit(()=>db.doc("durumlar/"+x.id).birlestir({cevaplar:{["c"+Date.now()]:{k:ben(),m:t}},...(x.yazan!==ben()?{gor:{[ben()]:Date.now()}}:{})}));
+const cevapla=(x,t)=>kayit(()=>db.doc("durumlar/"+x.id).birlestir({cevaplar:{["c"+Date.now()]:{k:ben(),m:t}},...(x.yazan!==ben()?{gor:{[ben()]:Date.now()}}:{})})).then(o=>{if(o)haber("Duruma cevap: "+t,"durum");return o});
 $("fg").addEventListener("close",()=>{const x=DU.find(y=>y.id===gorId);if(x&&x.yazan!==ben()&&!x.gor?.[ben()])gecDur.add(x.id);gorId=null;setTimeout(durumGel,300)});
 $("g-i").onclick=e=>{const d=e.target.closest("button")?.dataset,x=DU.find(y=>y.id===gorId);if(!d||!x)return;const y=v=>kayit(()=>db.doc("durumlar/"+x.id).birlestir(v));
   if(d.buyut)fotoAc(d.buyut);else if(d.gkap)$("fg").close();
   else if(d.ggor){gecDur.add(x.id);y({gor:{[ben()]:Date.now()}});$("fg").close()}
   else if(d.ghiz){gecDur.add(x.id);cevapla(x,d.ghiz);$("fg").close()}
-  else if(d.gson){y({tur:d.gson,kapali:false,bit:0,sonz:Date.now()})}
+  else if(d.gson){y({tur:d.gson,kapali:false,bit:0,sonz:Date.now()}).then(o=>o&&haber(DUR[d.gson]+(x.not?": "+x.not:""),"durum"))}
   else if(d.guz)y({bit:Math.max(x.bit,Date.now())+18e5});
   else if(d.gsil){const v=govde(x);kayit(()=>db.doc("durumlar/"+x.id).delete()).then(o=>{if(o){const t=fotoSil(x.foto);geri("Durum silindi",()=>{clearTimeout(t);return db.doc("durumlar/"+x.id).set(v)})}});$("fg").close()}};
 setInterval(()=>{if(!document.hidden&&durumAktif().some(x=>x.bit&&baskida(x)))ciz()},60000);
@@ -405,7 +409,59 @@ $("fe").addEventListener("click",e=>{const a=e.target.closest("button")?.dataset
   if(a==="is"){const p=document.body.dataset.sekme==="pro"&&PR.find(x=>x.id===ACP);B.length?isAc(null,p?p.baslik:B[0].id):basAc(null)}
   else if(a==="durum")durumYaz();else if(a==="fikir"){$("k-h").hidden=true;$("fd").showModal();$("k-metin").focus()}
   else if(a==="bul"){sekme("kon");altSec("bul");$("bu-m").focus()}else if(a==="not")kaldikAc(document.body.dataset.sekme==="pro"&&ACP||"genel");else if(a==="link")linkAc()});
-$("fm").addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;const g=b.dataset.g;$("fm").close();if(g==="oz")return ozAc(new Date().getDay()===1?-1:0);if(g){sekme("is");gorSec(g)}});
+$("fm").addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;const g=b.dataset.g;$("fm").close();if(g==="bil")return bilAc();if(g==="oz")return ozAc(new Date().getDay()===1?-1:0);if(g){sekme("is");gorSec(g)}});
+
+// Bildirimler: metin telefonda şifrelenir, postacı (Cloudflare) sadece iletir. Anahtar Firebase'de durur.
+const KOK=location.pathname.replace(/(onizleme\/)?(index\.html)?$/,"");
+if("serviceWorker"in navigator){navigator.serviceWorker.register(KOK+"sw.js",{scope:KOK}).catch(()=>{});navigator.serviceWorker.addEventListener("message",e=>e.data?.git&&git(e.data.git))}
+let POSTA=null,AB=[],bilOk=false,gitBek=(location.hash.match(/^#git=([a-z]+)$/)||[])[1]||"",postaBek="";
+try{postaBek=decodeURIComponent((location.hash.match(/^#posta=(.+)$/)||[])[1]||"")}catch{}
+if(location.hash)history.replaceState(null,"",location.pathname);
+const PADR=/^https:\/\/[a-z0-9.-]+\.workers\.dev$/;
+function git(g){if(g==="sohbet"||g==="kar"){sekme("kon");altSec(g==="sohbet"?"soh":"kar")}else{sekme("is");gorSec("bugun")}}
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),b64c=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),utf=t=>new TextEncoder().encode(t);
+const ekle8=(...p)=>{const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o};
+async function sifrele(a,metin){
+  const S=crypto.subtle,ua=b64c(a.p256dh),eh={name:"ECDH",namedCurve:"P-256"},ks=await S.generateKey(eh,true,["deriveBits"]),as=new Uint8Array(await S.exportKey("raw",ks.publicKey));
+  const ort=await S.deriveBits({name:"ECDH",public:await S.importKey("raw",ua,eh,false,[])},ks.privateKey,256),tuz=crypto.getRandomValues(new Uint8Array(16));
+  const hk=async(m,salt,info,n)=>new Uint8Array(await S.deriveBits({name:"HKDF",hash:"SHA-256",salt,info},await S.importKey("raw",m,"HKDF",false,["deriveBits"]),n*8));
+  const ikm=await hk(ort,b64c(a.auth),ekle8(utf("WebPush: info\0"),ua,as),32),cek=await hk(ikm,tuz,utf("Content-Encoding: aes128gcm\0"),16),non=await hk(ikm,tuz,utf("Content-Encoding: nonce\0"),12);
+  const ct=new Uint8Array(await S.encrypt({name:"AES-GCM",iv:non},await S.importKey("raw",cek,"AES-GCM",false,["encrypt"]),ekle8(utf(metin),new Uint8Array([2]))));
+  return ekle8(tuz,new Uint8Array([0,0,16,0,as.length]),as,ct)}
+async function yetki(adres){
+  const k=await crypto.subtle.importKey("jwk",POSTA.jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]),t=b64(utf('{"typ":"JWT","alg":"ES256"}'))+"."+b64(utf(JSON.stringify({aud:new URL(adres).origin,exp:Math.floor(Date.now()/1000)+43200,sub:"https://aarda21.github.io/Baki_Takip/"})));
+  return "vapid t="+t+"."+b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k,utf(t)))+", k="+POSTA.pub}
+async function gonder(a,veri){
+  const r=await fetch(POSTA.url,{method:"POST",keepalive:true,headers:{"content-type":"text/plain"},body:JSON.stringify({adres:a.endpoint,yetki:await yetki(a.endpoint),govde:b64(await sifrele(a,JSON.stringify(veri)))})}),j=await r.json();
+  if(j.kod===404||j.kod===410)db?.doc("abonelikler/"+a.id).delete().catch(()=>{});return j.kod||0}
+// Diğerinin bütün telefonlarına gönderir. Olmazsa sessiz kalır, asıl kayıt zaten yapılmıştır.
+function haber(m,g){if(!POSTA?.url||!POSTA.jwk)return;const veri={b:KIM[ben()],m:String(m).slice(0,180),g,t:g+Date.now()};AB.filter(a=>a.kim===3-ben()).forEach(a=>gonder(a,veri).catch(()=>{}))}
+const bilVar=()=>"Notification"in window&&"serviceWorker"in navigator&&"PushManager"in window;
+const bilIs=()=>{try{return localStorage.getItem("baki-bil")==="1"}catch{return false}},bilYaz=x=>{try{localStorage.setItem("baki-bil",x)}catch{}};
+const bekle10=p=>Promise.race([p,new Promise((_,h)=>setTimeout(()=>h(new Error("süre")),15000))]);
+const aboneId=async e=>"a"+b64(await crypto.subtle.digest("SHA-256",utf(e))).slice(0,24);
+async function aboneOl(){
+  const sw=await bekle10(navigator.serviceWorker.ready),k=b64c(POSTA.pub);let a=await sw.pushManager.getSubscription();
+  if(a&&b64(a.options.applicationServerKey||[])!==POSTA.pub){await a.unsubscribe();a=null}
+  a=a||await bekle10(sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}));
+  const j=a.toJSON(),id=await aboneId(a.endpoint),v={kim:ben(),endpoint:a.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,zaman:Date.now()},es=AB.find(x=>x.id===id);
+  if(!es||es.kim!==v.kim||es.auth!==v.auth)await db.doc("abonelikler/"+id).set(v);return{...v,id}}
+async function aboneSil(){if(!bilVar())return;const a=await(await navigator.serviceWorker.getRegistration(KOK))?.pushManager.getSubscription();if(a&&db)await db.doc("abonelikler/"+await aboneId(a.endpoint)).delete()}
+const bilAcik=()=>bilVar()&&Notification.permission==="granted"&&bilIs();
+function bilHazir(){if(postaBek&&db){const u=postaBek;postaBek="";bilAc(u)}if(gitBek&&db){git(gitBek);gitBek=""}if($("fbil").open)bilCiz();if(!bilOk&&POSTA?.pub&&bilAcik()){bilOk=true;aboneOl().catch(()=>{bilOk=false})}}
+function bilSerit(){let z=0;try{z=+localStorage.getItem("baki-bilsonra")||0}catch{}
+  return POSTA?.url&&bilVar()&&!bilAcik()&&Notification.permission!=="denied"&&Date.now()-z>3*864e5?`<section class="a1 dus"><div class="w bls"><b>Bildirimler bu telefonda kapalı</b><div class="cev"><button type="button" class="ana" id="bs-a" data-bil="ac">Bildirimleri aç</button><button type="button" id="bs-s" data-bil="sonra">Sonra</button></div></div></section>`:""}
+function bilAc(u){$("b-dur").textContent="";$("b-url").value=u||POSTA?.url||"";$("b-pos").open=!!u||!POSTA?.url;bilCiz();if(!$("fbil").open)$("fbil").showModal()}
+function bilCiz(){
+  const ios=/iPhone|iPad/.test(navigator.userAgent),ac=bilAcik();
+  $("b-m").textContent=!POSTA?.url?"Önce postacı bağlanmalı. Aşağıdaki kurulumu bir kişi bir kez yapınca ikiniz için de çalışır.":!bilVar()?(ios?"iPhone'da bildirim için uygulama ana ekrandan açılmalı: Safari'de Paylaş, sonra Ana Ekrana Ekle. Oradaki simgeden girip buraya geri gel.":"Bu tarayıcı bildirimi desteklemiyor. Chrome ile aç."):Notification.permission==="denied"?"Bu telefonda bildirime izin verilmemiş. Telefonun ayarlarından bu uygulama için bildirimi aç.":ac?"Açık. "+KIM[3-ben()]+" mesaj, durum, soru, karar ya da sana iş yazınca telefonuna gelir.":"Kapalı. Açınca mesaj, durum, soru, karar ve sana yazılan işler telefonuna gelir.";
+  $("b-ac").hidden=!POSTA?.url||!bilVar()||ac||Notification.permission==="denied";$("b-den").hidden=$("b-kap").hidden=!ac||!POSTA?.url}
+$("b-ac").onclick=async()=>{const h=$("b-dur");h.textContent="Açılıyor";try{if(await Notification.requestPermission()!=="granted"){h.textContent="İzin verilmedi.";return bilCiz()}await aboneOl();bilYaz("1");bilOk=true;h.textContent="Açıldı. Şimdi bir deneme gönder."}catch(e){h.textContent="Açılamadı ("+(e.name||"hata")+": "+String(e.message||"").slice(0,80)+")"}bilCiz();ciz()};
+$("b-den").onclick=async()=>{const h=$("b-dur");h.textContent="Gönderiliyor";try{const k=await gonder(await aboneOl(),{b:"BAKİ",m:"Bildirimler çalışıyor",g:"is",t:"deneme",deneme:1});h.textContent=k>=200&&k<300?"Gönderildi, birazdan telefonuna düşer.":"Gitmedi (kod "+k+"). Bu kodu Claude'a yaz."}catch(e){h.textContent="Postacıya ulaşılamadı. Adresi ve interneti kontrol et."}};
+$("b-kap").onclick=async()=>{bilYaz("0");await aboneSil().catch(()=>{});$("b-dur").textContent="Bu telefonda kapatıldı.";bilCiz();ciz()};
+$("f-pos").onsubmit=async e=>{e.preventDefault();const h=$("b-dur"),url=$("b-url").value.trim().replace(/\/+$/,"");if(!PADR.test(url)){h.textContent="Adres https:// ile başlayıp workers.dev ile bitmeli.";return}
+  h.textContent="Kaydediliyor";let v={url};if(!POSTA?.jwk){const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]),j=await crypto.subtle.exportKey("jwk",k.privateKey);v={url,pub:b64(await crypto.subtle.exportKey("raw",k.publicKey)),jwk:{kty:j.kty,crv:j.crv,x:j.x,y:j.y,d:j.d}}}
+  const o=await kayit(()=>db.doc("ayarlar/posta").birlestir(v));h.textContent=o?"Postacı bağlandı.":yazi;if(o){POSTA={...POSTA,...v};$("b-pos").open=false;bilCiz();ciz()}};
 
 // Sohbet: WhatsApp gibi yazışma. Son 100 mesaj gösterilir.
 let M=[],okundu=0,yazdim=0,secMes=null;
@@ -428,7 +484,7 @@ $("s-foto").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
 $("s-vaz").onclick=()=>{sFoto=null;$("s-onk").hidden=true};
 $("f-soh").onsubmit=async e=>{e.preventDefault();const metin=$("s-metin").value.trim(),f=sFoto;if(!metin&&!f||!db)return;$("s-metin").value="";sFoto=null;$("s-onk").hidden=true;$("s-h").hidden=true;
   scrollTo(0,document.documentElement.scrollHeight);
-  if(!await kayit(async()=>{const foto=f?await fotoYaz(f):"";await db.collection("mesajlar").doc().set({metin,yazan:ben(),zaman:Date.now(),...(foto?{foto,oran:f.oran}:{})})})){$("s-metin").value=metin;if(f){sFoto=f;$("s-onk").hidden=false}$("s-h").textContent=yazi;$("s-h").hidden=false}};
+  if(!await kayit(async()=>{const foto=f?await fotoYaz(f):"";await db.collection("mesajlar").doc().set({metin,yazan:ben(),zaman:Date.now(),...(foto?{foto,oran:f.oran}:{})});haber(metin||"Fotoğraf gönderdi","sohbet")})){$("s-metin").value=metin;if(f){sFoto=f;$("s-onk").hidden=false}$("s-h").textContent=yazi;$("s-h").hidden=false}};
 $("mesajlar").addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
   if(d.buyut)return fotoAc(d.buyut);
   if(d.ms){secMes=secMes===d.ms?null:d.ms;return sohbetCiz()}
@@ -476,10 +532,10 @@ else{
   const sec=()=>{$("g-e").value=secili()||"";$("g-l").firstChild.data=AD[secili()]?AD[secili()]+" için parola":"Parola"};
   document.querySelectorAll("[name=kim]").forEach(x=>{x.checked=x.value===eski;x.onchange=()=>{sec();$("g-h").textContent="";$("g-p").value="";$("g-p").focus()}});sec();
   $("f-gir").onsubmit=async e=>{e.preventDefault();$("g-h").textContent="Giriş yapılıyor";try{await v.giris(adres(secili()),$("g-p").value);$("g-p").value=""}catch(x){$("g-h").textContent=hata(x)}};
-  $("m-cik").onclick=()=>v.cikis();
+  $("m-cik").onclick=async()=>{await aboneSil().catch(()=>{});v.cikis()};
   v.kullanici(async u=>{
     kes.forEach(f=>f());kes=[];kapat();
-    if(!u){db=null;ayar=null;B=[];G=[];K=[];M=[];PR=[];N=[];HF=[];LN=[];BL=[];DU=[];gecDur=new Set;FT.clear();neAt=[];hafta=0;ACP=null;okundu=0;yazdim=0;TEL={};once=0;sohbetCiz();altSec("kar");gelen={};konuCiz();ozet();sekme("is");hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
+    if(!u){db=null;ayar=null;B=[];G=[];K=[];M=[];PR=[];N=[];HF=[];LN=[];BL=[];DU=[];AB=[];POSTA=null;bilOk=false;gecDur=new Set;FT.clear();neAt=[];hafta=0;ACP=null;okundu=0;yazdim=0;TEL={};once=0;sohbetCiz();altSec("kar");gelen={};konuCiz();ozet();sekme("is");hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
     db=v;kisi(kimMi(u.email));$("kapi").hidden=true;$("f-gir").hidden=true;
     const gel={},gec=setTimeout(()=>{yazi=B.length?"Son kaydedilen liste görünüyor, güncel olmayabilir.":"Liste henüz açılamadı. İnterneti kontrol et.";ciz()},10000);
     const dinle=(ad,yaz)=>kes.push(db.collection(ad).onSnapshot(s=>{
@@ -489,7 +545,7 @@ else{
       if(hazir&&/^(Son|Liste)/.test(yazi))yazi="";
       ciz()},e=>{clearTimeout(gec);yazi=e?.code==="permission-denied"?"Bu hesabın listeyi görme izni yok. Firebase kurallarını kontrol et.":"Ortak listeyle bağlantı koptu. Sayfayı yenile.";ciz()}));
     dinle("basliklar",x=>B=x);dinle("gorevler",x=>{G=x;gelen.gorevler=1;ozet()});dinle("konular",x=>{K=x;gelen.konular=1;konuCiz();ozet()});
-    dinle("ayarlar",x=>{TEL=x.find(y=>y.id==="ortak")||{};konuCiz()});
+    dinle("ayarlar",x=>{TEL=x.find(y=>y.id==="ortak")||{};POSTA=x.find(y=>y.id==="posta")||null;konuCiz();bilHazir()});dinle("abonelikler",x=>AB=x);
     dinle("projeler",x=>PR=x);dinle("haftalar",x=>HF=x);dinle("linkler",x=>{LN=x;rafCiz()});dinle("bulusma",x=>{BL=x;bulCiz()});
     kes.push(db.son("durumlar",60,s=>{DU=s.docs.map(d=>({...d.data(),id:d.id}));ciz();durCiz();if($("fg").open)durumGoster();else durumGel()},()=>{}));
     kes.push(db.son("kaldik",100,s=>{N=s.docs.map(d=>({...d.data(),id:d.id}));ciz()},()=>{}));
