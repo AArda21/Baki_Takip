@@ -66,7 +66,7 @@ function basAc(k,v){
   $("fb-b").textContent=k?"Başlığı düzenle":"Yeni iş başlığı";$("b-ad").value=b.ad||"";$("b-not").value=b.not||"";$("b-simge").value=SIM[b.simge]?b.simge:"kup";
   $("b-s").style.display=k?"":"none";$("b-yukari").disabled=B[0]?.id===k;$("b-h").hidden=true;emin($("b-sil"),"Başlığı sil");if(!$("fb").open)$("fb").showModal();
 }
-const kapat=()=>{for(const i of["fi","fb","fy"])if($(i).open)$(i).close()};
+const kapat=()=>{for(const i of["fi","fb","fy","ft"])if($(i).open)$(i).close()};
 for(const i of["fi","fb"])$(i).addEventListener("close",()=>acik=null);
 document.querySelectorAll("[data-kapat]").forEach(b=>b.onclick=kapat);
 const ben=()=>({akif:1,batu:2})[document.documentElement.dataset.kisi]||0;
@@ -92,11 +92,19 @@ $("b-sil").onclick=async e=>{const b=e.currentTarget,x=B.find(y=>y.id===acik?.k)
   if(!$("fb").open)geri("Başlık silindi",async()=>{await db.doc("basliklar/"+x.id).set(v);for(const[k,d]of K)await db.doc("gorevler/"+k).set(d)})};
 
 const AD={akif:"Akif",batu:"Batu"},kok=document.documentElement;let ayar=null,eski=null;
-function kisi(k){if(!AD[k])return;kok.dataset.kisi=k;$("ben").textContent=AD[k];$("ben").setAttribute("aria-label",AD[k]+", değiştir");try{localStorage.setItem("baki-kisi",k)}catch{}}
-const sor=()=>{if(!$("sec").open&&!acik)$("sec").showModal()};
+function kisi(k){if(!AD[k])return;kok.dataset.kisi=k;$("ben").textContent=AD[k];$("ben").setAttribute("aria-label",AD[k]+", ayarlar");try{localStorage.setItem("baki-kisi",k)}catch{}}
 try{eski=localStorage.getItem("baki-kisi")}catch{}
-kisi(eski);$("ben").onclick=sor;
-for(const[b,k]of[["sa","akif"],["sb","batu"]])$(b).onclick=()=>{kisi(k);$("sec").close();if(ayar)ayar.birlestir({kisi:k}).catch(()=>{});ozet();konuCiz()};
+kisi(eski);
+// Kim olduğu giriş yapılan e-postadan anlaşılır: batu ile başlayan ya da +batu içeren Batu, diğeri Akif.
+const kimMi=e=>/^batu|\+batu/i.test(e||"")?"batu":"akif";
+// WhatsApp numaraları sadece Firebase'de durur: ayarlar/ortak {tel1: Akif, tel2: Batu}
+let TEL={};
+const telDuz=t=>{let n=String(t||"").replace(/\D/g,"").replace(/^00/,"");if(/^0?5\d{9}$/.test(n))n="90"+n.replace(/^0/,"");return n};
+const telAc=h=>{$("t-1").value=TEL.tel1?"+"+TEL.tel1:"";$("t-2").value=TEL.tel2?"+"+TEL.tel2:"";$("t-h").textContent=h||"";$("t-h").hidden=!h;if(!$("ft").open)$("ft").showModal()};
+$("ben").onclick=()=>telAc();
+$("f-tel").onsubmit=e=>{e.preventDefault();const tel1=telDuz($("t-1").value),tel2=telDuz($("t-2").value);
+  if([tel1,tel2].some(t=>t&&!/^[1-9]\d{9,14}$/.test(t))){$("t-h").textContent="Numara eksik ya da hatalı görünüyor. Örnek: 05xx xxx xx xx";$("t-h").hidden=false;return}
+  kaydet(()=>db.doc("ayarlar/ortak").birlestir({tel1,tel2}),"t-h")};
 ciz();
 
 // Konuşalım: fikir, soru ve kararlar
@@ -107,13 +115,14 @@ function konuCiz(){
   const bekle=S.filter(k=>!k.cevap&&k.yazan!==m),benim=S.filter(k=>!k.cevap&&k.yazan===m),konus=S.filter(k=>k.cevap==="konusalim"),olur=S.filter(k=>k.cevap==="olur"),olmaz=S.filter(k=>k.cevap==="olmaz");
   $("rozet").textContent=bekle.length;$("rozet").hidden=!bekle.length;
   const od=document.activeElement?.id,yarim={};document.querySelectorAll("[data-not]").forEach(e=>{if(e.value)yarim[e.dataset.not]=e.value});
+  const tel=TEL["tel"+(3-m)]||"";
   const kart=k=>{const i=esc(k.id),cevapla=acikMi(k)&&(k.yazan!==m||k.cevap==="konusalim");
-    const wa="https://wa.me/?text="+encodeURIComponent("BAKİ, "+(TUR[k.tur]||"Fikir").toLowerCase()+": "+k.metin+"\n"+location.origin+location.pathname);
+    const wa="https://wa.me/"+tel+"?text="+encodeURIComponent("BAKİ, "+(TUR[k.tur]||"Fikir").toLowerCase()+": "+k.metin+"\n"+location.origin+location.pathname);
     return `<article class="ko"><p class="k1"><i class="${k.yazan===2?"b":""}"></i>${KIM[k.yazan]&&k.yazan?KIM[k.yazan]:"BAKİ"}, ${TUR[k.tur]||"Fikir"}, ${gunu(k.zaman)}</p><p class="k2">${esc(k.metin)}</p>`+
       (k.cevap?`<p class="k3"><b>${CEV[k.cevap]||""}</b>${k.cevaplayan?", "+(KIM[k.cevaplayan]||""):""}${k.gerekce?": "+esc(k.gerekce):""}</p>`:"")+
       (cevapla?`<input data-not="${i}" id="n-${i}" maxlength="300" autocomplete="off" aria-label="Cevabın" placeholder="Cevabın (boş kalabilir)">`:"")+`<div class="cev">`+
       (cevapla?Object.entries(CEV).filter(([c])=>c!==k.cevap).map(([c,a])=>`<button type="button"${c==="olur"?' class="ana"':""} id="v-${c}-${i}" data-cev="${c}" data-ko="${i}">${a}</button>`).join(""):"")+
-      (acikMi(k)&&k.yazan===m?`<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp'tan haber ver</a>`:"")+
+      (acikMi(k)&&k.yazan===m?`${tel?`<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp'tan haber ver</a>`:`<button type="button" id="w-${i}" data-tel="1" data-ko="${i}">WhatsApp'tan haber ver</button>`}`:"")+
       (k.cevap==="olur"&&!k.iste?`<button type="button" class="ana" id="i-${i}" data-ise="${i}">İşe çevir</button>`:"")+
       (cevapla&&k.yazan!==m?"":`<button type="button" id="x-${i}" data-xko="${i}">Sil</button>`)+`</div></article>`};
   const bol=(a,L)=>L.length?`<h3>${a}</h3>`+L.map(kart).join(""):"";
@@ -125,6 +134,7 @@ $("f-kon").onsubmit=async e=>{e.preventDefault();const metin=$("k-metin").value.
   const o=await kayit(()=>db.collection("konular").doc().set({metin,tur:new FormData(e.target).get("tur"),yazan:ben(),zaman:Date.now(),cevap:""}));mesgul=false;
   $("k-h").hidden=o;$("k-h").textContent=o?"":yazi;if(o)$("k-metin").value=""};
 $("konular").addEventListener("click",e=>{const d=e.target.closest("button")?.dataset;if(!d)return;
+  if(d.tel)return telAc("Önce "+(KIM[3-ben()]||"diğerinin")+" için numara yaz.");
   const k=K.find(x=>x.id===(d.ko||d.ise||d.xko));if(!k)return;
   if(d.cev){const g=$("n-"+k.id)?.value.trim()||"";if($("n-"+k.id))$("n-"+k.id).value="";kayit(()=>db.doc("konular/"+k.id).update({cevap:d.cev,cevaplayan:ben(),gerekce:g||k.gerekce||"",cevapZaman:Date.now()}))}
   else if(d.ise){if(!B.length)return sekme("is");isAc(null,B[0].id,{ad:String(k.metin).slice(0,80),baslik:B[0].id,konu:k.id})}
@@ -171,8 +181,8 @@ else{
   $("m-cik").onclick=()=>v.cikis();
   v.kullanici(async u=>{
     kes.forEach(f=>f());kes=[];kapat();
-    if(!u){db=null;ayar=null;B=[];G=[];K=[];once=0;gelen={};konuCiz();ozet();sekme("is");hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
-    db=v;$("kapi").hidden=true;$("f-gir").hidden=true;
+    if(!u){db=null;ayar=null;B=[];G=[];K=[];TEL={};once=0;gelen={};konuCiz();ozet();sekme("is");hazir=false;yazi="";ciz();$("f-gir").hidden=false;kapi();return}
+    db=v;kisi(kimMi(u.email));$("kapi").hidden=true;$("f-gir").hidden=true;
     const gel={},gec=setTimeout(()=>{yazi=B.length?"Son kaydedilen liste görünüyor, güncel olmayabilir.":"Liste henüz açılamadı. İnterneti kontrol et.";ciz()},10000);
     const dinle=(ad,yaz)=>kes.push(db.collection(ad).onSnapshot(s=>{
       if(s.metadata.fromCache&&!s.docs.length)return;
@@ -181,8 +191,9 @@ else{
       if(hazir&&/^(Son|Liste)/.test(yazi))yazi="";
       ciz()},e=>{clearTimeout(gec);yazi=e?.code==="permission-denied"?"Bu hesabın listeyi görme izni yok. Firebase kurallarını kontrol et.":"Ortak listeyle bağlantı koptu. Sayfayı yenile.";ciz()}));
     dinle("basliklar",x=>B=x);dinle("gorevler",x=>{G=x;gelen.gorevler=1;ozet()});dinle("konular",x=>{K=x;gelen.konular=1;konuCiz();ozet()});
+    dinle("ayarlar",x=>{TEL=x.find(y=>y.id==="ortak")||{};konuCiz()});
     ayar=db.doc("kisiler/"+u.uid);
-    try{const s=await ayar.get(),x=s.exists?s.data():{};once=x.son||0;if(AD[x.kisi])kisi(x.kisi);else sor();konuCiz();ozet();ayar.birlestir({son:Date.now()}).catch(()=>{})}catch{if(!AD[eski])sor()}
+    try{const s=await ayar.get(),x=s.exists?s.data():{};once=x.son||0;konuCiz();ozet();ayar.birlestir({son:Date.now()}).catch(()=>{})}catch{}
     uzaktan();
   });
 }
