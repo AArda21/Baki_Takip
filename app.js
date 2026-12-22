@@ -95,7 +95,7 @@ const AD={akif:"Akif",batu:"Batu"},kok=document.documentElement;let ayar=null,es
 function kisi(k){if(!AD[k])return;kok.dataset.kisi=k;$("ben").textContent=AD[k];$("ben").setAttribute("aria-label",AD[k]+", ayarlar");try{localStorage.setItem("baki-kisi",k)}catch{}}
 try{eski=localStorage.getItem("baki-kisi")}catch{}
 kisi(eski);
-// Kim olduğu giriş yapılan e-postadan anlaşılır: batu ile başlayan ya da +batu içeren Batu, diğeri Akif.
+// Kim olduğu giriş yapılan e-postadan anlaşılır: batu ile başlayan Batu, diğeri Akif.
 const kimMi=e=>/^batu|\+batu/i.test(e||"")?"batu":"akif";
 // WhatsApp numaraları sadece Firebase'de durur: ayarlar/ortak {tel1: Akif, tel2: Batu}
 let TEL={};
@@ -152,7 +152,7 @@ function ozet(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&ayar&&ben())ayar.birlestir({son:Date.now()}).catch(()=>{})});
 const kapi=m=>{$("kapi").hidden=false;$("g-h").textContent=m||""};
-const HATA={"auth/invalid-credential":"E-posta ya da parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/invalid-email":"E-posta adresi hatalı."};
+const HATA={"auth/invalid-credential":"Parola yanlış.","auth/too-many-requests":"Çok fazla deneme oldu. Biraz bekleyip tekrar dene.","auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.","auth/user-disabled":"Bu hesap kapatılmış.","auth/user-not-found":"Bu kişi Firebase'de eklenmemiş."};
 const hata=e=>HATA[e?.code]||"Olmadı, tekrar dene.";
 const YOL=/^(basliklar|gorevler|konular)\/[A-Za-z0-9_-]{1,60}$/;
 function denetle(x){
@@ -176,8 +176,11 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 if(!ayarlar.apiKey)kapi("Firebase bilgileri henüz eklenmedi.");
 else{
   const v=baslat(ayarlar);let kes=[];kapi("Açılıyor");
-  $("f-gir").onsubmit=async e=>{e.preventDefault();$("g-h").textContent="Giriş yapılıyor";try{await v.giris($("g-e").value.trim(),$("g-p").value);$("g-p").value=""}catch(x){$("g-h").textContent=hata(x)}};
-  $("g-u").onclick=async()=>{const e=$("g-e").value.trim();if(!e){$("g-h").textContent="Önce e-postanı yaz.";return}try{await v.sifre(e);$("g-h").textContent="Yenileme bağlantısı e-postana gönderildi."}catch(x){$("g-h").textContent=hata(x)}};
+  // Firebase e-posta ister; kişisel adres yerine projenin kendi adıyla sabit adres kullanılır.
+  const secili=()=>new FormData($("f-gir")).get("kim"),adres=k=>k+"@baki-takip.firebaseapp.com";
+  const sec=()=>{$("g-e").value=secili()||"";$("g-l").firstChild.data=AD[secili()]?AD[secili()]+" için parola":"Parola"};
+  document.querySelectorAll("[name=kim]").forEach(x=>{x.checked=x.value===eski;x.onchange=()=>{sec();$("g-h").textContent="";$("g-p").value="";$("g-p").focus()}});sec();
+  $("f-gir").onsubmit=async e=>{e.preventDefault();$("g-h").textContent="Giriş yapılıyor";try{await v.giris(adres(secili()),$("g-p").value);$("g-p").value=""}catch(x){$("g-h").textContent=hata(x)}};
   $("m-cik").onclick=()=>v.cikis();
   v.kullanici(async u=>{
     kes.forEach(f=>f());kes=[];kapat();

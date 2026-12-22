@@ -182,17 +182,29 @@ form :is(input,select){width:100%;min-height:48px;padding:0 12px;border:1.5px so
 form textarea{resize:vertical;width:100%;min-height:150px;padding:12px;border:1.5px solid #283035;border-radius:10px;background:#fff;color:#14181b;font:inherit}
 #kapi{position:fixed;inset:0;z-index:8;overflow:auto;background:#14213D;color:#FBF7EB;display:grid;align-content:center;justify-items:center;padding:24px 20px;--hale:#FBF7EB}
 #kapi[hidden]{display:none}
-#kapi svg{width:min(70vw,260px)}
+.kisi{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:0}
+.kisi legend{padding:0 0 10px;width:100%;text-align:center;font-size:17px}
+.kisi label{position:relative;display:block;font-size:24px;font-weight:700}
+.kisi input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.kisi span{display:grid;justify-items:center;gap:8px;padding-top:12px;border-radius:18px;overflow:hidden;opacity:.55;border:4px solid transparent}
+.ka span{background:#7A1730;color:#FBF7EB;--hale:#FBF7EB}.kb span{background:#D7F542;color:#283035;--hale:none}
+.kisi svg{height:clamp(130px,30vh,270px);aspect-ratio:556/1052;display:block}
+.kisi input:checked+span{opacity:1;border-color:#FBF7EB}
+.kisi input:focus-visible+span{outline:3px solid #FBF7EB;outline-offset:3px}
+#g-e{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 #kapi form{width:min(100%,380px);padding:14px 0 0}
 #kapi h2{text-align:center;font-size:32px}
 #kapi button{min-height:50px;border-radius:25px;border:0;background:#D7F542;color:#283035;font-weight:700;cursor:pointer}
 #kapi .kal{background:none;color:inherit;justify-self:center}
 #g-h{font-weight:500;text-align:center}
 </style>
-<div id="kapi"><svg viewBox="40 40 1150 1052" aria-hidden="true"><use href="#adam"/></svg><form id="f-gir" hidden><h2>BAKİ</h2>
-<label>E-posta<input id="g-e" type="email" autocomplete="username" required></label>
-<label>Parola<input id="g-p" type="password" autocomplete="current-password" required></label>
-<button type="submit">Giriş yap</button><button type="button" class="kal" id="g-u">Parolamı unuttum</button></form><p id="g-h" role="status"></p></div>
+<div id="kapi"><h2>BAKİ</h2><form id="f-gir" hidden>
+<fieldset class="kisi"><legend>Kim giriyor?</legend>
+<label class="ka"><input type="radio" name="kim" value="akif" required><span>Akif<svg viewBox="60 40 556 1052" aria-hidden="true"><use href="#adam"/></svg></span></label>
+<label class="kb"><input type="radio" name="kim" value="batu"><span>Batu<svg viewBox="614 40 556 1052" aria-hidden="true"><use href="#adam"/></svg></span></label></fieldset>
+<input id="g-e" type="text" name="username" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+<label id="g-l">Parola<input id="g-p" type="password" autocomplete="current-password" required></label>
+<button type="submit">Giriş yap</button></form><p id="g-h" role="status"></p></div>
 <dialog id="fy" aria-labelledby="fy-b"><form id="f-yap"><h2 id="fy-b">Değişiklik yapıştır</h2><label>Claude'un verdiği metin<textarea id="y-m" required spellcheck="false"></textarea></label><p class="hata" id="y-h" role="alert" hidden></p><div class="dug"><button type="submit" class="ana">Uygula</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
 <script type="module" src="app.js"></script>
 </body>

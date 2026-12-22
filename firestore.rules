@@ -4,7 +4,10 @@ service cloud.firestore {
     // Sadece bu iki hesap okuyup yazabilir.
     match /{belge=**} {
       allow read, write: if request.auth != null
-        && request.auth.uid in ['AKIF_UID', 'BATU_UID'];
+        && request.auth.token.email in [
+          'akif@baki-takip.firebaseapp.com',
+          'batu@baki-takip.firebaseapp.com'
+        ];
     }
   }
 }

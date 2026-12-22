@@ -5,9 +5,9 @@ Akif ile Batu'nun ortak iş listesi. Batu ile Konuşalım bölümünde fikir, so
 ## Kurulum (bir kere)
 
 1. **Firebase projesi:** console.firebase.google.com adresinde proje aç. Google Analytics gerekmez.
-2. **Hesaplar:** Authentication > Sign-in method > Email/Password seçeneğini aç. Users kısmından Akif ve Batu için birer kullanıcı ekle. Settings > User actions kısmında yeni kayıt olmayı (create) kapat.
+2. **Hesaplar:** Authentication > Sign-in method > Email/Password seçeneğini aç. Users kısmından `akif@baki-takip.firebaseapp.com` ve `batu@baki-takip.firebaseapp.com` kullanıcılarını ekle (gerçek posta kutusu değildir, sadece giriş adıdır). Settings > User actions kısmında yeni kayıt olmayı (create) kapat.
 3. **Veri tabanı:** Firestore Database > Create database. Production mode, konum Avrupa.
-4. **Kurallar:** Firestore > Rules kısmına `firestore.rules` içeriğini yapıştır. `AKIF_UID` ve `BATU_UID` yerine Users listesindeki User UID değerlerini yaz, Publish'e bas.
+4. **Kurallar:** Firestore > Rules kısmına `firestore.rules` içeriğini yapıştır. Publish'e bas.
 5. **Ayar:** Project settings > Your apps > Web (`</>`) ile uygulama ekle. Çıkan `firebaseConfig` değerlerini `ayar.js` dosyasına yaz.
 6. **Yayın:** GitHub'da Settings > Pages > Deploy from a branch > `main` / root.
 
