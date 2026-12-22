@@ -85,7 +85,7 @@ footer{color:var(--kagit);padding-block:24px 40px;font-size:15px}
 </style>
 <main id="liste"></main>
 <div id="alt"><div class="w"><button type="button" class="ekle" id="yeni">+ İş başlığı ekle</button></div></div>
-<div id="menu" class="w"><button type="button" class="kal" id="m-kop">Listeyi kopyala</button><button type="button" class="kal" id="m-yap">Değişiklik yapıştır</button><button type="button" class="kal" id="m-cik">Çıkış yap</button></div>
+<div id="menu" class="w"><button type="button" class="kal" id="m-kop">Listeyi kopyala</button><button type="button" class="kal" id="m-yap">Değişiklik yapıştır</button><button type="button" class="kal" id="m-pro">Projeleri aç</button><button type="button" class="kal" id="m-cik">Çıkış yap</button></div>
 <footer><p class="w" id="kayit">Dokun, işaretle. Yanlış olduysa bir daha dokun. Tarihler öneridir.</p></footer>
 </div>
 <style>
@@ -122,14 +122,16 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .cev .ana{background:#283035;color:#FBF7EB;font-weight:700}
 .sus{color:#4b555b;margin-top:22px}
 </style>
+<main id="v-pro"><div id="proje"></div></main>
 <div id="v-kon">
-<div id="yazan"><div class="w"><h2>Konuşalım</h2><form id="f-kon">
+<div id="yazan"><div class="w"><h2>Konuşalım</h2><div class="iki"><button type="button" id="a-kar">Kararlar<span class="rz" id="r-kar" hidden></span></button><button type="button" id="a-soh">Sohbet<span class="rz" id="r-soh" hidden></span></button></div><form id="f-kon">
 <fieldset class="tur"><legend hidden>Türü</legend><label><input type="radio" name="tur" value="fikir" checked><span>Fikir</span></label><label><input type="radio" name="tur" value="soru"><span>Soru</span></label><label><input type="radio" name="tur" value="karar"><span>Karar</span></label></fieldset>
 <textarea id="k-metin" maxlength="500" required aria-label="Yaz" placeholder="Aklındakini yaz"></textarea>
 <button type="submit" id="k-gon">Ekle</button><p id="k-h" role="alert" hidden></p></form></div></div>
 <div class="w" id="konular"></div>
+<div id="v-soh"><div class="w" id="mesajlar"></div><form id="f-soh"><textarea id="s-metin" rows="1" maxlength="1000" required aria-label="Mesaj" placeholder="Mesaj yaz"></textarea><button type="submit">Gönder</button><p class="hata" id="s-h" role="alert" hidden></p></form></div>
 </div>
-<nav id="sekme" aria-label="Bölümler"><button type="button" id="s-is" aria-current="page">İşler</button><button type="button" id="s-kon">Konuşalım<span id="rozet" hidden></span></button></nav>
+<nav id="sekme" aria-label="Bölümler"><button type="button" id="s-is" aria-current="page">İşler</button><button type="button" id="s-pro" hidden>Projeler</button><button type="button" id="s-kon">Konuşalım<span id="rozet" hidden></span></button></nav>
 
 <style>
 dialog{border:0;padding:0;margin:auto;width:min(100% - 32px,460px);max-width:none;border-radius:20px;overflow:hidden;background:var(--kagit);color:#283035}
@@ -166,6 +168,7 @@ form :is(input,select){width:100%;min-height:48px;padding:0 12px;border:1.5px so
 <label>Tarih (boş kalabilir)<input id="i-tarih" type="date"></label>
 <label>İş başlığı<select id="i-baslik"></select></label>
 <label>Kim yapacak?<select id="i-kim"><option value="0">Belli değil</option><option value="1">Akif</option><option value="2">Batu</option><option value="3">İkimiz</option></select></label>
+<label>Kim bekleniyor?<select id="i-bekle"><option value="0">Kimse</option><option value="1">Akif</option><option value="2">Batu</option><option value="3">Dükkân</option></select></label>
 <p class="hata" id="i-h" role="alert" hidden></p>
 <div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
 <div class="dug" id="i-s"><button type="button" class="sil" id="i-sil">İşi sil</button></div></form></dialog>
@@ -206,6 +209,61 @@ form textarea{resize:vertical;width:100%;min-height:150px;padding:12px;border:1.
 <label id="g-l">Parola<input id="g-p" type="password" autocomplete="current-password" required></label>
 <button type="submit">Giriş yap</button></form><p id="g-h" role="status"></p></div>
 <dialog id="fy" aria-labelledby="fy-b"><form id="f-yap"><h2 id="fy-b">Değişiklik yapıştır</h2><label>Claude'un verdiği metin<textarea id="y-m" required spellcheck="false"></textarea></label><p class="hata" id="y-h" role="alert" hidden></p><div class="dug"><button type="submit" class="ana">Uygula</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="fp" aria-labelledby="fp-b"><form id="f-pro"><h2 id="fp-b">Yeni proje</h2>
+<label>Projenin adı<input id="p-ad" maxlength="40" required autocomplete="off" placeholder="Örnek: Optik"></label>
+<label>Teslim günü (boş kalabilir)<input id="p-tes" type="date"></label>
+<label>Simge<select id="p-sim"></select></label>
+<div id="p-ek"><label>Deneme sayfasının bağlantısı<input id="p-link" type="url" autocomplete="off" placeholder="https://"></label><label>Not<input id="p-not" maxlength="300" autocomplete="off"></label><div class="dug"><button type="button" class="sil" id="p-sil">Projeyi sil</button></div></div>
+<p class="hata" id="p-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="fs" aria-labelledby="fs-b"><form id="f-soru"><h2 id="fs-b">Soru ve cevap</h2>
+<label>Soru<input id="q-s" maxlength="120" required autocomplete="off"></label>
+<label>Cevap (boş kalabilir)<textarea id="q-c" maxlength="500"></textarea></label>
+<p class="hata" id="q-h" role="alert" hidden></p>
+<div class="dug"><button type="submit" class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+<div class="dug" id="q-ek"><button type="button" class="sil" id="q-sil">Soruyu sil</button></div></form></dialog>
+<style>
+[hidden]{display:none!important}
+dialog{max-height:calc(100dvh - 24px);overflow:auto}
+#geri{bottom:calc(80px + env(safe-area-inset-bottom))}
+.pro-var #sekme{grid-template-columns:1fr 1fr 1.15fr}.pro-var #sekme button{font-size:16px;padding:0 4px}
+#v-pro,[data-sekme=pro] #v-is{display:none}[data-sekme=pro] #v-pro{display:block;background:var(--kagit);min-height:100vh}
+.yk{padding-block:26px 8px}.yk h2,.bt0 h2,.k{font-size:28px}.yk h2{margin-bottom:12px}.bt0{padding-block:24px 10px}.son{padding:0 0 30px}
+.k{margin:32px 0 10px}.a1 .w>.k:first-child{margin-top:0}
+.is em{display:block;font-style:normal;font-size:15px;font-weight:700;margin-top:3px;text-decoration:underline;text-underline-offset:3px}
+.kap{padding:0}.kap:not(.a1){padding-bottom:18px}
+.kp{width:100%;display:grid;grid-template-columns:1fr auto 20px;align-items:center;gap:12px;min-height:60px;padding:0;border:0;border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);background:none;text-align:left;font-size:20px;font-weight:700;cursor:pointer}
+.kap:not(.a1) .kp{border:0;font-size:28px;min-height:76px;line-height:1.1}
+.kp small{font-size:15px;font-weight:500}.kp svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pk{display:block;width:100%;border:0;padding:18px 0;text-align:left;cursor:pointer;background:var(--gece);color:var(--kagit)}.pk.p1{background:var(--bordo)}
+[data-kisi=batu] .pk.p0{background:var(--ink)}[data-kisi=batu] .pk.p1{background:var(--neon);color:var(--ink)}
+#v-is .pk{border-top:1.5px solid #fbf7eb44}
+.pk .w{display:grid;grid-template-columns:1fr 72px;gap:12px;align-items:center}.pk b{display:block;font-size:23px;line-height:1.2;margin-bottom:3px}
+.pk svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pbas{padding-block:24px 18px}
+.ph{background:var(--hz);color:var(--hy);padding-block:12px 22px}.pu{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:4px}.pu p{margin-top:8px}
+.kg{font-size:62px;line-height:.85;font-weight:700;text-align:right}.kg small{display:block;font-size:15px;font-weight:500;line-height:1.3;margin-top:8px}
+.ad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.ad button{min-height:56px;border:0;border-top:6px solid color-mix(in srgb,currentColor 35%,transparent);background:none;padding:7px 0 0;text-align:left;font-size:13px;line-height:1.2;vertical-align:top;display:block;cursor:pointer}.ad .v{border-top-color:currentColor}.ad [aria-current]{font-weight:700}
+.so{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-top:1.5px solid #28303547;padding-block:11px}.so b{font-size:18px;line-height:1.25;font-weight:500}.so p{margin-top:4px;font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
+.so button,.so a{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1.5px solid #283035;border-radius:22px;background:none;color:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer}
+.so+.not{margin-top:4px}.not+.not{margin-top:14px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border:1.5px solid currentColor;border-radius:27px}
+.iki button{min-height:44px;border:0;border-radius:22px;background:none;font-weight:500;cursor:pointer}.iki [aria-pressed=true]{background:var(--hy);color:var(--hz);font-weight:700}
+.rz{display:inline-block;min-width:22px;margin-left:7px;padding:0 6px;border-radius:11px;border:1.5px solid currentColor;font-size:14px;font-weight:700}
+#v-soh,[data-alt=soh] #f-kon,[data-alt=soh] #konular{display:none}[data-alt=soh] #v-soh{display:block}
+[data-alt=soh] #yazan{position:sticky;top:0;z-index:4;padding-block:16px 14px}
+[data-alt=soh] #v-kon{min-height:0}
+#mesajlar{min-height:calc(100dvh - 272px - env(safe-area-inset-bottom));padding-block:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.tar{text-align:center;font-size:14px;color:#4b555b;margin:8px 0 2px}
+.ms{max-width:84%;align-self:flex-start}.ms.be{align-self:flex-end}
+.ms>button{display:block;width:100%;border:0;border-radius:18px 18px 18px 5px;padding:10px 14px;text-align:left;cursor:pointer}.ms.be>button{border-radius:18px 18px 5px 18px}
+.ms span{white-space:pre-line;overflow-wrap:anywhere;font-size:17px}.ms small{display:block;font-size:13px;margin-top:2px;text-align:right}
+.k1>button{background:#7A1730;color:#FBF7EB}.k2>button{background:#D7F542;color:#283035}.k0>button{background:#14213D;color:#FBF7EB}
+#f-soh{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;max-width:760px;margin:auto;padding:10px 20px;background:var(--kagit);border-top:1.5px solid #28303547}
+#f-soh textarea{min-height:48px;max-height:140px;resize:none;field-sizing:content;border-radius:24px;padding:11px 16px}
+#f-soh button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#283035;color:#FBF7EB;font-weight:700;cursor:pointer}#f-soh .hata{grid-column:1/-1}
+</style>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -16,3 +16,7 @@ Akif ile Batu'nun ortak iş listesi. Batu ile Konuşalım bölümünde fikir, so
 - `index.html` görünüş, `app.js` davranış, `ayar.js` Firebase bilgileri
 - `kaynak/veri.js` Firebase bağlantısı. Değişirse `npm install && npm run derle` ile `veri.js` yenilenir.
 - `claude/degisiklik.json` Claude'un uzaktan yaptığı liste değişiklikleri. Sayfayı açan ilk kişi uygular. Depo herkese açık olduğu için buraya özel bilgi yazılmaz.
+
+## Yedek
+
+`yedek-calisan-surum` dalı, Projeler ve Sohbet eklenmeden önceki (22 Aralık 2026) çalışan sürümdür. Geri dönmek için `main` o haline getirilir; liste Firebase'de durduğu için silinmez.

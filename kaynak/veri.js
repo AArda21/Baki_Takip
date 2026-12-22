@@ -1,7 +1,7 @@
 // Firebase ile konuşan tek dosya. Değişince: npm install && npm run derle
 import { initializeApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, orderBy, limit } from "firebase/firestore";
 
 export function baslat(ayar) {
   const app = initializeApp(ayar), auth = getAuth(app);
@@ -26,6 +26,8 @@ export function baslat(ayar) {
       doc: () => belge(ad + "/" + doc(collection(fs, ad)).id),
       onSnapshot: (f, h) => onSnapshot(collection(fs, ad), { includeMetadataChanges: true }, f, h),
     }),
+    // Son n kayıt (sohbet için), zamana göre yeniden eskiye
+    son: (ad, n, f, h) => onSnapshot(query(collection(fs, ad), orderBy("zaman", "desc"), limit(n)), { includeMetadataChanges: true }, f, h),
     // Toplu değişiklik: ya hepsi yazılır ya hiçbiri. Aynı kimlik ikinci kez uygulanmaz.
     uygula: (kimlik, islemler) => runTransaction(fs, async t => {
       const im = doc(fs, "uygulanan/" + kimlik);
