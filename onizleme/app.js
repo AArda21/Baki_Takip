@@ -582,7 +582,7 @@ $("m-kop").onclick=async()=>{
   const m=BB().map(b=>b.ad+" ["+b.id+"]\n"+isler(b.id).map(g=>(g.bitti?"[x] ":"[ ] ")+g.ad+" | "+(g.tarih||"tarih yok")+" | "+(g.kim?KIM[g.kim]:"kim belli değil")+" ["+g.id+"]").join("\n")).join("\n\n")+(K.length?"\n\nKonuşalım\n"+K.map(k=>(KIM[k.yazan]||"?")+", "+(TUR[k.tur]||"")+": "+k.metin+(k.cevap?" => "+CEV[k.cevap]+(k.gerekce?" ("+k.gerekce+")":""):" => cevap yok")+" ["+k.id+"]").join("\n"):"");
   try{await navigator.clipboard.writeText(m);$("m-kop").textContent="Kopyalandı"}catch{$("m-kop").textContent="Kopyalanamadı"}setTimeout(()=>$("m-kop").textContent="Listeyi kopyala",2500)};
 
-gorSec("bugun");ciz();
+sekme("is");gorSec("bugun");ciz();
 if(!ayarlar.apiKey)kapi("Firebase bilgileri henüz eklenmedi.");
 else{
   const v=baslat(ayarlar);let kes=[];kapi("Açılıyor");
