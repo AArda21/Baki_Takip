@@ -518,7 +518,7 @@ function denetle(x){
   return L.every(o=>o&&YOL.test(o.path)&&(o.op==="delete"||(["set","update"].includes(o.op)&&o.data&&typeof o.data==="object"&&!Array.isArray(o.data))));
 }
 async function uzaktan(){
-  try{const x=await(await fetch("../claude/degisiklik.json?"+Date.now(),{cache:"no-store"})).json();if(x.id&&denetle(x))await db.uygula(x.id,x.islemler)}catch(e){console.warn("Uzak değişiklik uygulanamadı",e)}
+  try{const x=await(await fetch("../claude/degisiklik.json?"+Date.now(),{cache:"no-store"})).json();const kd=k=>typeof k==="string"&&/^[A-Za-z0-9_-]{3,60}$/.test(k);if(kd(x.id)&&x.temizle?.once>0)await db.temizle(x.id,x.temizle.once);else if(kd(x.id)&&kd(x.geriyukle))await db.geriYukle(x.id,x.geriyukle);else if(x.id&&denetle(x))await db.uygula(x.id,x.islemler)}catch(e){console.warn("Uzak değişiklik uygulanamadı",e)}
 }
 $("m-yap").onclick=()=>{$("y-m").value="";$("y-h").hidden=true;$("fy").showModal()};
 $("f-yap").onsubmit=async e=>{e.preventDefault();const h=m=>{$("y-h").textContent=m;$("y-h").hidden=false};let x;

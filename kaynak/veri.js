@@ -1,7 +1,7 @@
 // Firebase ile konuşan tek dosya. Değişince: npm install && npm run derle
 import { initializeApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocFromCache, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, orderBy, limit } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocFromCache, getDocsFromServer, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, orderBy, limit } from "firebase/firestore";
 
 export function baslat(ayar) {
   const app = initializeApp(ayar), auth = getAuth(app);
@@ -30,6 +30,30 @@ export function baslat(ayar) {
     son: (ad, n, f, h) => onSnapshot(query(collection(fs, ad), orderBy("zaman", "desc"), limit(n)), { includeMetadataChanges: true }, f, h),
     // Fotoğraf: önce telefondaki kopya, yoksa internetten
     foto: async id => { const r = doc(fs, "fotolar/" + id); let s; try { s = await getDocFromCache(r); } catch { s = await getDoc(r); } if (!s.exists()) s = await getDoc(r); return s.exists() ? s.data().d : null; },
+    // İşleri temizle: `once` anından eski işler önce yedekler/{kimlik} içine yazılır, sonra silinir. Bir kez çalışır.
+    temizle: async (kimlik, once) => {
+      const im = doc(fs, "uygulanan/" + kimlik);
+      if ((await getDoc(im)).exists()) return false;
+      const L = (await getDocsFromServer(collection(fs, "gorevler"))).docs.filter(d => (d.data().sira || 0) < once);
+      return runTransaction(fs, async t => {
+        if ((await t.get(im)).exists()) return false;
+        const isler = {};
+        for (const d of L) { const s = await t.get(d.ref); if (s.exists()) isler[d.id] = s.data(); }
+        t.set(doc(fs, "yedekler/" + kimlik), { zaman: Date.now(), isler });
+        for (const id in isler) t.delete(doc(fs, "gorevler/" + id));
+        t.set(im, { zaman: Date.now(), adet: Object.keys(isler).length });
+        return true;
+      });
+    },
+    // Yedekteki işleri geri getirir.
+    geriYukle: (kimlik, yedek) => runTransaction(fs, async t => {
+      const im = doc(fs, "uygulanan/" + kimlik);
+      if ((await t.get(im)).exists()) return false;
+      const y = await t.get(doc(fs, "yedekler/" + yedek)); if (!y.exists()) return false;
+      for (const [id, v] of Object.entries(y.data().isler)) t.set(doc(fs, "gorevler/" + id), v);
+      t.set(im, { zaman: Date.now() });
+      return true;
+    }),
     // Toplu değişiklik: ya hepsi yazılır ya hiçbiri. Aynı kimlik ikinci kez uygulanmaz.
     uygula: (kimlik, islemler) => runTransaction(fs, async t => {
       const im = doc(fs, "uygulanan/" + kimlik);
