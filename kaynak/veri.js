@@ -45,6 +45,21 @@ export function baslat(ayar) {
         return true;
       });
     },
+    // Toplu silme: işler önce yedeğe yazılır, sonra silinir. Yedeğin kimliğini verir.
+    topluSil: ids => runTransaction(fs, async t => {
+      const isler = {};
+      for (const id of ids) { const s = await t.get(doc(fs, "gorevler/" + id)); if (s.exists()) isler[id] = s.data(); }
+      const y = "s" + Date.now();
+      t.set(doc(fs, "yedekler/" + y), { zaman: Date.now(), isler });
+      for (const id in isler) t.delete(doc(fs, "gorevler/" + id));
+      return y;
+    }),
+    geriAl: yedek => runTransaction(fs, async t => {
+      const r = doc(fs, "yedekler/" + yedek), y = await t.get(r); if (!y.exists()) return false;
+      for (const [id, d] of Object.entries(y.data().isler)) t.set(doc(fs, "gorevler/" + id), d);
+      t.delete(r);
+      return true;
+    }),
     // Yedekteki işleri geri getirir.
     geriYukle: (kimlik, yedek) => runTransaction(fs, async t => {
       const im = doc(fs, "uygulanan/" + kimlik);
