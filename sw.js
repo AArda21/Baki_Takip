@@ -10,12 +10,13 @@ self.addEventListener("fetch", e => {
     return r;
   }).catch(async () => (await caches.match(e.request)) || Response.error()));
 });
-// Bildirim geldi. Uygulama o an açıksa ekrana ayrıca düşürme (iPhone her bildirimi göstermeyi şart koşar).
+// Bildirim geldi. Uygulama o an açıksa düşürme. iPhone göstermeyi şart koştuğu için orada gösterip hemen kapatır.
 self.addEventListener("push", e => e.waitUntil((async () => {
   let d = {}; try { d = e.data.json(); } catch {}
   const acik = (await clients.matchAll({ type: "window", includeUncontrolled: true })).some(c => c.visibilityState === "visible");
   if (acik && !d.deneme && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return;
   await self.registration.showNotification(d.b || "BAKİ", { body: d.m || "Yeni bir şey var", icon: d.k === 1 ? "simge-akif2-192.png" : "simge-192.png", tag: d.t || "baki", renotify: true, data: { g: d.g || "" } });
+  if (acik && !d.deneme) (await self.registration.getNotifications()).forEach(n => n.close());
 })()));
 self.addEventListener("notificationclick", e => {
   e.notification.close();
